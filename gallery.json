@@ -59,6 +59,16 @@
       "slug": "closed-for-the-evening",
       "title": "Closed for the Evening",
       "added": "2026-11-26"
+    },
+    {
+      "slug": "directions",
+      "title": "Directions",
+      "added": "2026-12-13"
+    },
+    {
+      "slug": "fresh-cuts",
+      "title": "Fresh Cuts",
+      "added": "2026-12-13"
     }
   ]
 }
