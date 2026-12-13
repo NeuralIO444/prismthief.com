@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://prismthief.com/sitemap.xml
+Sitemap: https://neuralio444.github.io/prismthief.com/sitemap.xml
