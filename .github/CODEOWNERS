@@ -1,0 +1,5 @@
+# Issue #29: the build definition changes only with Matt's review.
+# CODEOWNERS governs the PR path (Dependabot, any future contributor).
+# The gallery bot's direct commits are guarded separately (issue #7).
+/.github/workflows/ @NeuralIO444
+/tools/ @NeuralIO444
