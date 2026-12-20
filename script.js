@@ -45,7 +45,12 @@
 
   if (box && img) {
     figs.forEach(function (fig, i) {
-      fig.addEventListener('click', function () { open(i); });
+      fig.addEventListener('click', function (e) {
+        // The caption title links to the canonical photo page; only clicks
+        // elsewhere on the figure open the lightbox quick view.
+        if (e.target.closest && e.target.closest('a')) return;
+        open(i);
+      });
       fig.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
           e.preventDefault();

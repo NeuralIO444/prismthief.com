@@ -160,6 +160,43 @@ def check_exif_sync():
             fail(f"gallery: {p['slug']} renders a caption but gallery.json has no EXIF for it")
 
 
+def check_photo_pages():
+    """Every gallery photo has a canonical page under photo/, carrying
+    ImageObject data, with all of its relative references resolving; no
+    stale pages for photos that left the gallery."""
+    try:
+        data = json.load(open(os.path.join(ROOT, "gallery.json")))
+    except Exception:
+        return  # check_gallery_sync already reports invalid JSON
+    slugs = [p["slug"] for p in data.get("photos", [])]
+    photo_dir = os.path.join(ROOT, "photo")
+    for slug in slugs:
+        path = os.path.join(photo_dir, slug + ".html")
+        if not os.path.exists(path):
+            fail(f"photo/{slug}.html: page missing (run the pipeline)")
+            continue
+        text = open(path, encoding="utf-8").read()
+        if '"@type": "ImageObject"' not in text:
+            fail(f"photo/{slug}.html: ImageObject JSON-LD missing")
+        parser = RefCollector()
+        parser.feed(text)
+        for ref in parser.refs:
+            if ref.startswith(("http://", "https://", "mailto:", "#", "data:")):
+                continue
+            target = ref.split("#")[0].split("?")[0]
+            if not target:
+                continue
+            local = os.path.normpath(os.path.join("photo", target))
+            if local.endswith("/"):
+                local += "index.html"
+            if not os.path.exists(os.path.join(ROOT, local)):
+                fail(f"photo/{slug}.html: broken reference -> {ref}")
+    if os.path.isdir(photo_dir):
+        for f in sorted(os.listdir(photo_dir)):
+            if f.endswith(".html") and f[:-5] not in slugs:
+                fail(f"photo/{f}: stale photo page with no matching gallery photo")
+
+
 def main():
     check_refs()
     check_meta()
@@ -167,6 +204,7 @@ def main():
     check_xml()
     check_gallery_sync()
     check_exif_sync()
+    check_photo_pages()
     if failures:
         print("SITE CHECK FAILED:")
         for f in failures:

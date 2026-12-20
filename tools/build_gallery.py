@@ -9,6 +9,7 @@ Drop JPGs into photos/ and this script rebuilds the site's gallery:
     it as a quiet caption under each frame
   - regenerates the gallery block in index.html between the GALLERY markers
   - regenerates the per-photo JSON-LD block between the PHOTODATA markers
+  - generates one canonical page per photo under photo/<slug>.html
   - rewrites sitemap.xml (with build dates) and feed.xml (new-photo RSS)
   - removes outputs for photos no longer in photos/
 
@@ -31,6 +32,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PHOTOS = os.path.join(ROOT, "photos")
 IMAGES = os.path.join(ROOT, "images")
+PHOTO_PAGES = os.path.join(ROOT, "photo")
 DATA = os.path.join(ROOT, "gallery.json")
 INDEX = os.path.join(ROOT, "index.html")
 SITE = "https://neuralio444.github.io/prismthief.com"
@@ -149,8 +151,9 @@ def format_exif(data):
     return " · ".join(parts)
 
 
-def write_sitemap():
-    pages = [("", "1.0"), ("prints.html", "0.8")]
+def write_sitemap(photos):
+    pages = [("", "1.0"), ("prints.html", "0.8"), ("presets.html", "0.7")]
+    pages += [(f"photo/{p['slug']}.html", "0.6") for p in photos]
     urls = "\n".join(
         f"  <url>\n    <loc>{SITE}/{p}</loc>\n    <lastmod>{TODAY}</lastmod>\n"
         f"    <priority>{pri}</priority>\n  </url>"
@@ -226,6 +229,132 @@ def photodata_block(photos):
         + json.dumps(doc, indent=2)
         + "\n</script>\n<!-- PHOTODATA:END -->"
     )
+
+
+def photo_page_html(p, prev, nxt):
+    slug = p["slug"]
+    title = html.escape(p["title"])
+    desc_bits = [f"{p['title']} — a Los Angeles street photograph by Matt Ciaglia (Prism Thief)."]
+    if p.get("place"):
+        desc_bits.append(p["place"] + ".")
+    if p["exif_line"]:
+        desc_bits.append(p["exif_line"] + ".")
+    desc = html.escape(" ".join(desc_bits), quote=True)
+    obj = {
+        "@context": "https://schema.org",
+        "@type": "ImageObject",
+        "name": p["title"],
+        "contentUrl": f"{SITE}/images/{slug}.jpg",
+        "url": f"{SITE}/photo/{slug}.html",
+        "width": p["w"],
+        "height": p["h"],
+        "creditText": "Matt Ciaglia",
+        "creator": {"@type": "Person", "name": "Matt Ciaglia"},
+    }
+    if p["exif_line"]:
+        obj["description"] = p["exif_line"]
+    if p.get("place"):
+        obj["contentLocation"] = p["place"]
+    ld = json.dumps(obj, indent=2)
+    place = (
+        f'\n        <span class="photo-place">{html.escape(p["place"])}</span>'
+        if p.get("place")
+        else ""
+    )
+    small = (
+        f'\n        <small class="exif">{html.escape(p["exif_line"])}</small>'
+        if p["exif_line"]
+        else ""
+    )
+    story = (
+        f'\n    <p class="photo-story">{html.escape(p["story"])}</p>'
+        if p.get("story")
+        else ""
+    )
+    prev_link = (
+        f'<a rel="prev" href="{prev["slug"]}.html">← {html.escape(prev["title"])}</a>'
+        if prev
+        else "<span></span>"
+    )
+    next_link = (
+        f'<a rel="next" href="{nxt["slug"]}.html">{html.escape(nxt["title"])} →</a>'
+        if nxt
+        else "<span></span>"
+    )
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} — Prism Thief · Matt Ciaglia</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{SITE}/photo/{slug}.html">
+<meta name="theme-color" content="#0c0c0c">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:title" content="{title} — Prism Thief">
+<meta property="og:description" content="{desc}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{SITE}/photo/{slug}.html">
+<link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="Prism Thief — New Photos" href="../feed.xml">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{ld}
+</script>
+</head>
+<body>
+
+<header class="site-head">
+  <a class="wordmark" href="../index.html">PRISM THIEF</a>
+  <nav>
+    <a href="../index.html#work">Work</a>
+    <a href="../index.html#about">About</a>
+    <a href="../prints.html">Prints</a>
+    <a href="../presets.html">Presets</a>
+    <a href="../index.html#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section class="section photo-page">
+    <p class="back-link"><a href="../index.html#work">← All work</a></p>
+    <figure class="photo-full">
+      <picture><source srcset="../images/{slug}.webp" type="image/webp"><img src="../images/{slug}.jpg" width="{p['w']}" height="{p['h']}" alt="{title}"></picture>
+      <figcaption>
+        <span class="photo-title">{title}</span>{place}{small}
+      </figcaption>
+    </figure>{story}
+    <nav class="photo-nav">
+      {prev_link}
+      {next_link}
+    </nav>
+    <p class="fineprint">This photograph is available as a <a href="../prints.html">print</a>.</p>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 Matt Ciaglia · Prism Thief · Los Angeles, CA</p>
+</footer>
+
+</body>
+</html>
+"""
+
+
+def write_photo_pages(photos):
+    os.makedirs(PHOTO_PAGES, exist_ok=True)
+    for i, p in enumerate(photos):
+        prev = photos[i - 1] if i > 0 else None
+        nxt = photos[i + 1] if i + 1 < len(photos) else None
+        with open(os.path.join(PHOTO_PAGES, p["slug"] + ".html"), "w") as fh:
+            fh.write(photo_page_html(p, prev, nxt))
+    live = {p["slug"] + ".html" for p in photos}
+    for f in os.listdir(PHOTO_PAGES):
+        if f.endswith(".html") and f not in live:
+            os.remove(os.path.join(PHOTO_PAGES, f))
 
 
 def bump_sw_version():
@@ -319,6 +448,8 @@ def main():
                 "h": img.height,
                 "exif": exif,
                 "exif_line": line,
+                "place": entry.get("place"),
+                "story": entry.get("story"),
             }
         )
         small = f'<small class="exif">{html.escape(line)}</small>' if line else ""
@@ -326,7 +457,7 @@ def main():
         figures.append(
             f'      <figure tabindex="0" role="button" aria-label="View {title} full screen"><picture><source srcset="images/{slug}.webp" type="image/webp">'
             f'<img src="images/{slug}.jpg" width="{img.width}" height="{img.height}" loading="lazy" alt="{title}"></picture>'
-            f"<figcaption>{title}{small}</figcaption></figure>"
+            f'<figcaption><a class="photo-link" href="photo/{slug}.html">{title}</a>{small}</figcaption></figure>'
         )
 
     # Remove outputs for photos that left the drop folder.
@@ -358,7 +489,8 @@ def main():
         print("WARNING: PHOTODATA markers not found in index.html; JSON-LD skipped")
     open(INDEX, "w").write(page)
 
-    write_sitemap()
+    write_photo_pages(photo_data)
+    write_sitemap(photo_data)
     write_feed(photo_data)
 
     with open(DATA, "w") as fh:
