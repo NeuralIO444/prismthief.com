@@ -351,6 +351,13 @@ def check_security():
             fail(f"{page}: Content-Security-Policy meta missing")
         elif "default-src 'self'" not in m.group(1):
             fail(f"{page}: CSP does not baseline at default-src 'self'")
+        else:
+            # Tightened directive set (issue #30): the site needs no
+            # plugins, no <base> rewriting, and has no forms at all.
+            for directive in ("object-src 'none'", "base-uri 'self'",
+                              "form-action 'none'"):
+                if directive not in m.group(1):
+                    fail(f"{page}: CSP missing tightened directive {directive}")
         if 'name="referrer"' not in text:
             fail(f"{page}: referrer-policy meta missing")
         audit = ResourceAudit()
