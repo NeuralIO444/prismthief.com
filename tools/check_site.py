@@ -130,7 +130,7 @@ def check_gallery_sync():
     matched = set()
     for p in entries:
         slug = p["slug"]
-        for ext in ("jpg", "webp"):
+        for ext in ("jpg", "webp", "avif"):
             if not os.path.exists(os.path.join(ROOT, "images", f"{slug}.{ext}")):
                 fail(f"gallery: images/{slug}.{ext} missing")
         # The published slug must be the title's slug (a -N collision suffix

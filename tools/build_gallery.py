@@ -3,7 +3,8 @@
 
 Drop JPGs into photos/ and this script rebuilds the site's gallery:
   - resizes each photo to at most 1600px wide
-  - writes images/<slug>.jpg + images/<slug>.webp
+  - writes images/<slug>.jpg + images/<slug>.webp + images/<slug>.avif
+    (pages offer AVIF first, then WebP, with JPG as the universal fallback)
   - pulls structured EXIF (camera, lens, aperture, shutter, ISO, and a film
     stock only when a tag actually names one) into gallery.json and renders
     it as a quiet caption under each frame
@@ -361,7 +362,7 @@ def photo_page_html(p, prev, nxt):
   <section class="section photo-page">
     <p class="back-link"><a href="../index.html#work">← All work</a></p>
     <figure class="photo-full">
-      <picture><source srcset="../images/{slug}.webp" type="image/webp"><img src="../images/{slug}.jpg" width="{p['w']}" height="{p['h']}" alt="{html.escape(p['alt'], quote=True)}"></picture>
+      <picture><source srcset="../images/{slug}.avif" type="image/avif"><source srcset="../images/{slug}.webp" type="image/webp"><img src="../images/{slug}.jpg" width="{p['w']}" height="{p['h']}" alt="{html.escape(p['alt'], quote=True)}"></picture>
       <figcaption>
         <span class="photo-title">{title}</span>{place}{small}
       </figcaption>
@@ -589,6 +590,7 @@ def main():
             )
         img.save(os.path.join(IMAGES, slug + ".jpg"), quality=85)
         img.save(os.path.join(IMAGES, slug + ".webp"), "WEBP", quality=82)
+        img.save(os.path.join(IMAGES, slug + ".avif"), "AVIF", quality=70)
         exif = exif_data(src)
         line = format_exif(exif)
         if exif:
@@ -611,7 +613,7 @@ def main():
         small = f'<small class="exif">{html.escape(line)}</small>' if line else ""
         title = html.escape(entry["title"])
         figures.append(
-            f'      <figure tabindex="0" role="button" aria-label="View {title} full screen"><picture><source srcset="images/{slug}.webp" type="image/webp">'
+            f'      <figure tabindex="0" role="button" aria-label="View {title} full screen"><picture><source srcset="images/{slug}.avif" type="image/avif"><source srcset="images/{slug}.webp" type="image/webp">'
             f'<img src="images/{slug}.jpg" width="{img.width}" height="{img.height}" loading="lazy" alt="{html.escape(alt, quote=True)}"></picture>'
             f'<figcaption><a class="photo-link" href="photo/{slug}.html">{title}</a>{small}</figcaption></figure>'
         )
@@ -619,7 +621,7 @@ def main():
     # Remove outputs for photos that left the drop folder.
     for f in os.listdir(IMAGES):
         stem, ext = os.path.splitext(f)
-        if ext.lower() in (".jpg", ".webp") and stem not in live_slugs | PROTECTED:
+        if ext.lower() in (".jpg", ".webp", ".avif") and stem not in live_slugs | PROTECTED:
             os.remove(os.path.join(IMAGES, f))
 
     # Regenerate the gallery + photo-data blocks in index.html.
