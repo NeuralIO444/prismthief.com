@@ -241,7 +241,7 @@ def main():
         small = f"<small>{html.escape(exif)}</small>" if exif else ""
         title = html.escape(entry["title"])
         figures.append(
-            f'      <figure><picture><source srcset="images/{slug}.webp" type="image/webp">'
+            f'      <figure tabindex="0" role="button" aria-label="View {title} full screen"><picture><source srcset="images/{slug}.webp" type="image/webp">'
             f'<img src="images/{slug}.jpg" width="{img.width}" height="{img.height}" loading="lazy" alt="{title}"></picture>'
             f"<figcaption>{title}{small}</figcaption></figure>"
         )

@@ -121,6 +121,11 @@ a { color: var(--text); }
 
 .grid figure:hover img { transform: scale(1.03); }
 
+.grid figure:focus-visible {
+  outline: 2px solid var(--accent, #f2f2f2);
+  outline-offset: 2px;
+}
+
 .grid figcaption {
   padding: 10px 12px;
   font-size: 13px;

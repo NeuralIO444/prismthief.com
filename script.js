@@ -38,6 +38,12 @@
   if (box && img) {
     figs.forEach(function (fig, i) {
       fig.addEventListener('click', function () { open(i); });
+      fig.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          open(i);
+        }
+      });
     });
 
     // Close on backdrop click or the close button — not on the photo itself.
