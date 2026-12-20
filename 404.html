@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Security policy (issue #23): GitHub Pages cannot set response headers, so the policy rides in markup.
+     This page is served at arbitrary paths and cannot rely on the shared stylesheet; its one inline
+     <style> block is the documented per-page allowance — style-src 'unsafe-inline' applies ONLY here.
+     frame-ancestors cannot be delivered via <meta> on any page: accepted gap, see SECURITY-SPEC.md. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Not Found — Prism Thief</title>
 <meta name="theme-color" content="#0c0c0c">
 <meta name="referrer" content="strict-origin-when-cross-origin">

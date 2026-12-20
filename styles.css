@@ -293,6 +293,7 @@ footer {
 /* Prints page */
 .prices { width: 100%; border-collapse: collapse; margin: 20px 0 10px; }
 .prices th, .prices td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); }
+.prices th.price { text-align: right; }
 .prices th { color: var(--muted); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 .prices td.price { text-align: right; font-variant-numeric: tabular-nums; }
 .fineprint { color: var(--muted); font-size: 14px; line-height: 1.6; margin-top: 14px; }

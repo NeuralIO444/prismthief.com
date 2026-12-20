@@ -300,6 +300,67 @@ def check_sitemap_images():
             fail(f"sitemap: photo/{slug}.html does not carry exactly its own image entry")
 
 
+def check_security():
+    """Security posture (issue #23): every served page carries the
+    meta-delivered Content-Security-Policy and the referrer policy, and no
+    page loads an external resource that is not SRI-pinned. (Anchors and
+    canonical/alternate links are metadata, not loads, and are exempt;
+    frame-ancestors cannot be delivered via <meta> — accepted gap,
+    documented in SECURITY-SPEC.md.)"""
+    load_attrs = {
+        "script": "src", "img": "src", "source": "srcset", "iframe": "src",
+        "embed": "src", "object": "data", "video": "src", "audio": "src",
+        "track": "src", "input": "src",
+    }
+
+    class ResourceAudit(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.loads = []
+
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs)
+            if tag == "link":
+                # Only fetched link types count as loads.
+                if a.get("rel") in ("stylesheet", "icon", "apple-touch-icon",
+                                    "manifest", "preload", "modulepreload"):
+                    if a.get("href"):
+                        self.loads.append((tag, a["href"], "integrity" in a))
+                return
+            attr = load_attrs.get(tag)
+            if attr and a.get(attr):
+                self.loads.append((tag, a[attr], "integrity" in a))
+
+        handle_startendtag = handle_starttag
+
+    pages = list(PAGES)
+    photo_dir = os.path.join(ROOT, "photo")
+    if os.path.isdir(photo_dir):
+        pages += [
+            f"photo/{f}" for f in sorted(os.listdir(photo_dir)) if f.endswith(".html")
+        ]
+    for page in pages:
+        path = os.path.join(ROOT, page)
+        if not os.path.exists(path):
+            continue  # other checks report missing pages
+        text = open(path, encoding="utf-8").read()
+        m = re.search(
+            r'http-equiv="Content-Security-Policy" content="([^"]+)"', text
+        )
+        if not m:
+            fail(f"{page}: Content-Security-Policy meta missing")
+        elif "default-src 'self'" not in m.group(1):
+            fail(f"{page}: CSP does not baseline at default-src 'self'")
+        if 'name="referrer"' not in text:
+            fail(f"{page}: referrer-policy meta missing")
+        audit = ResourceAudit()
+        audit.feed(text)
+        for tag, ref, has_integrity in audit.loads:
+            first = ref.split(",")[0].strip().split(" ")[0]
+            if first.startswith(("http://", "https://", "//")) and not has_integrity:
+                fail(f"{page}: un-pinned external resource <{tag}> -> {first}")
+
+
 def main():
     check_refs()
     check_meta()
@@ -310,6 +371,7 @@ def main():
     check_photo_pages()
     check_alt_text()
     check_sitemap_images()
+    check_security()
     if failures:
         print("SITE CHECK FAILED:")
         for f in failures:
