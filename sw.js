@@ -1,8 +1,8 @@
 /* Prism Thief service worker — offline cache.
    Pages: network first, cache fallback. Images: cache first (they are
    content-addressed by name and change rarely). Bump VERSION to refresh. */
-const VERSION = 'prismthief-v1';
-const CORE = ['./', 'index.html', 'prints.html', 'styles.css', 'script.js', 'manifest.webmanifest'];
+const VERSION = 'prismthief-v2';
+const CORE = ['./', 'index.html', 'prints.html', 'presets.html', 'styles.css', 'script.js', 'manifest.webmanifest'];
 
 self.addEventListener('install', event => {
   event.waitUntil(

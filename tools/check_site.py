@@ -21,8 +21,8 @@ from html.parser import HTMLParser
 ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(
     os.path.dirname(os.path.abspath(__file__))
 )
-PAGES = ["index.html", "prints.html", "404.html"]
-META_PAGES = ["index.html", "prints.html"]
+PAGES = ["index.html", "prints.html", "presets.html", "404.html"]
+META_PAGES = ["index.html", "prints.html", "presets.html"]
 IMAGE_BUDGET = 500_000  # bytes per image file
 failures = []
 
