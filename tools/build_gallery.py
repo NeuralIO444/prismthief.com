@@ -17,6 +17,7 @@ Runs locally and in GitHub Actions (.github/workflows/gallery.yml).
 """
 import datetime
 import email.utils
+import hashlib
 import html
 import json
 import os
@@ -155,6 +156,37 @@ def photodata_block(photos):
     )
 
 
+def bump_sw_version():
+    """Stamp sw.js VERSION with a hash of everything the service worker
+    serves, so any rebuild (new/replaced photo, page change) retires the
+    old cache instead of serving stale photos indefinitely."""
+    h = hashlib.sha256()
+    for path in (INDEX, DATA,
+                 os.path.join(ROOT, "sitemap.xml"),
+                 os.path.join(ROOT, "feed.xml")):
+        with open(path, "rb") as fh:
+            h.update(fh.read())
+    for name in sorted(os.listdir(IMAGES)):
+        h.update(name.encode())
+        with open(os.path.join(IMAGES, name), "rb") as fh:
+            h.update(fh.read())
+    version = "prismthief-" + h.hexdigest()[:10]
+    sw_path = os.path.join(ROOT, "sw.js")
+    src = open(sw_path).read()
+    new, n = re.subn(
+        r"const VERSION = '[^']*';",
+        f"const VERSION = '{version}';",
+        src,
+        count=1,
+    )
+    if n != 1:
+        print("WARNING: VERSION line not found in sw.js; cache stamp skipped")
+        return
+    if new != src:
+        open(sw_path, "w").write(new)
+        print(f"sw.js VERSION stamped: {version}")
+
+
 def main():
     os.makedirs(IMAGES, exist_ok=True)
     data = {"photos": []}
@@ -249,6 +281,7 @@ def main():
     with open(DATA, "w") as fh:
         json.dump({"photos": ordered}, fh, indent=2)
         fh.write("\n")
+    bump_sw_version()
     print(f"Gallery built: {len(figures)} photos; sitemap + feed regenerated")
     return 0
 

@@ -1,7 +1,9 @@
 /* Prism Thief service worker — offline cache.
    Pages: network first, cache fallback. Images: cache first (they are
-   content-addressed by name and change rarely). Bump VERSION to refresh. */
-const VERSION = 'prismthief-v2';
+   content-addressed by name and change rarely). VERSION is stamped
+   automatically by tools/build_gallery.py on every rebuild — a new
+   stamp retires the old cache. */
+const VERSION = 'prismthief-49397efa2d';
 const CORE = ['./', 'index.html', 'prints.html', 'presets.html', 'styles.css', 'script.js', 'manifest.webmanifest'];
 
 self.addEventListener('install', event => {
@@ -25,16 +27,20 @@ self.addEventListener('fetch', event => {
   if (url.pathname.includes('/images/')) {
     event.respondWith(
       caches.match(event.request).then(hit => hit || fetch(event.request).then(res => {
-        const copy = res.clone();
-        caches.open(VERSION).then(cache => cache.put(event.request, copy));
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(VERSION).then(cache => cache.put(event.request, copy));
+        }
         return res;
       }))
     );
   } else {
     event.respondWith(
       fetch(event.request).then(res => {
-        const copy = res.clone();
-        caches.open(VERSION).then(cache => cache.put(event.request, copy));
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(VERSION).then(cache => cache.put(event.request, copy));
+        }
         return res;
       }).catch(() => caches.match(event.request))
     );
