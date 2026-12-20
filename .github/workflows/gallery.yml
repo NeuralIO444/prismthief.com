@@ -15,11 +15,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install Pillow
+      - run: pip install -r requirements.txt
       - run: python tools/build_gallery.py
       - name: Quality gate (a failed check means nothing is committed)
         run: python tools/check_site.py
