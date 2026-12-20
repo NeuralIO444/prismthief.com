@@ -1,9 +1,79 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://neuralio444.github.io/prismthief.com/</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/concrete-geometry.jpg</image:loc>
+      <image:title>Concrete Geometry</image:title>
+      <image:caption>Concrete Geometry</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/waiting-on-the-arrow.jpg</image:loc>
+      <image:title>Waiting on the Arrow</image:title>
+      <image:caption>Waiting on the Arrow</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/friday-6pm.jpg</image:loc>
+      <image:title>Friday, 6PM</image:title>
+      <image:caption>Friday, 6PM</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/tip-of-the-cap.jpg</image:loc>
+      <image:title>Tip of the Cap</image:title>
+      <image:caption>Tip of the Cap</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/mid-stride.jpg</image:loc>
+      <image:title>Mid-Stride</image:title>
+      <image:caption>Mid-Stride</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/lunch-break.jpg</image:loc>
+      <image:title>Lunch Break</image:title>
+      <image:caption>Lunch Break</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/slow-lane.jpg</image:loc>
+      <image:title>Slow Lane</image:title>
+      <image:caption>Slow Lane</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/one-way.jpg</image:loc>
+      <image:title>One Way</image:title>
+      <image:caption>One Way</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/face-value.jpg</image:loc>
+      <image:title>Face Value</image:title>
+      <image:caption>Face Value</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/last-call.jpg</image:loc>
+      <image:title>Last Call</image:title>
+      <image:caption>Last Call</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/underpass.jpg</image:loc>
+      <image:title>Underpass</image:title>
+      <image:caption>Underpass</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/closed-for-the-evening.jpg</image:loc>
+      <image:title>Closed for the Evening</image:title>
+      <image:caption>Closed for the Evening</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/directions.jpg</image:loc>
+      <image:title>Directions</image:title>
+      <image:caption>Directions</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/fresh-cuts.jpg</image:loc>
+      <image:title>Fresh Cuts</image:title>
+      <image:caption>Fresh Cuts</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://neuralio444.github.io/prismthief.com/prints.html</loc>
@@ -19,70 +89,140 @@
     <loc>https://neuralio444.github.io/prismthief.com/photo/concrete-geometry.html</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/concrete-geometry.jpg</image:loc>
+      <image:title>Concrete Geometry</image:title>
+      <image:caption>Concrete Geometry</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://neuralio444.github.io/prismthief.com/photo/waiting-on-the-arrow.html</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/waiting-on-the-arrow.jpg</image:loc>
+      <image:title>Waiting on the Arrow</image:title>
+      <image:caption>Waiting on the Arrow</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://neuralio444.github.io/prismthief.com/photo/friday-6pm.html</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/friday-6pm.jpg</image:loc>
+      <image:title>Friday, 6PM</image:title>
+      <image:caption>Friday, 6PM</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://neuralio444.github.io/prismthief.com/photo/tip-of-the-cap.html</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/tip-of-the-cap.jpg</image:loc>
+      <image:title>Tip of the Cap</image:title>
+      <image:caption>Tip of the Cap</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://neuralio444.github.io/prismthief.com/photo/mid-stride.html</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/mid-stride.jpg</image:loc>
+      <image:title>Mid-Stride</image:title>
+      <image:caption>Mid-Stride</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://neuralio444.github.io/prismthief.com/photo/lunch-break.html</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/lunch-break.jpg</image:loc>
+      <image:title>Lunch Break</image:title>
+      <image:caption>Lunch Break</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://neuralio444.github.io/prismthief.com/photo/slow-lane.html</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/slow-lane.jpg</image:loc>
+      <image:title>Slow Lane</image:title>
+      <image:caption>Slow Lane</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://neuralio444.github.io/prismthief.com/photo/one-way.html</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/one-way.jpg</image:loc>
+      <image:title>One Way</image:title>
+      <image:caption>One Way</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://neuralio444.github.io/prismthief.com/photo/face-value.html</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/face-value.jpg</image:loc>
+      <image:title>Face Value</image:title>
+      <image:caption>Face Value</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://neuralio444.github.io/prismthief.com/photo/last-call.html</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/last-call.jpg</image:loc>
+      <image:title>Last Call</image:title>
+      <image:caption>Last Call</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://neuralio444.github.io/prismthief.com/photo/underpass.html</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/underpass.jpg</image:loc>
+      <image:title>Underpass</image:title>
+      <image:caption>Underpass</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://neuralio444.github.io/prismthief.com/photo/closed-for-the-evening.html</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/closed-for-the-evening.jpg</image:loc>
+      <image:title>Closed for the Evening</image:title>
+      <image:caption>Closed for the Evening</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://neuralio444.github.io/prismthief.com/photo/directions.html</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/directions.jpg</image:loc>
+      <image:title>Directions</image:title>
+      <image:caption>Directions</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://neuralio444.github.io/prismthief.com/photo/fresh-cuts.html</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://neuralio444.github.io/prismthief.com/images/fresh-cuts.jpg</image:loc>
+      <image:title>Fresh Cuts</image:title>
+      <image:caption>Fresh Cuts</image:caption>
+    </image:image>
   </url>
 </urlset>

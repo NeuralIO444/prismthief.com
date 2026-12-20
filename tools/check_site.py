@@ -240,6 +240,48 @@ def check_photo_pages():
                 fail(f"photo/{f}: stale photo page with no matching gallery photo")
 
 
+def check_sitemap_images():
+    """The sitemap must carry an image entry (loc + title + caption) for
+    every gallery photo under the gallery URL, and each photo page must
+    carry its own photo's entry."""
+    try:
+        data = json.load(open(os.path.join(ROOT, "gallery.json")))
+    except Exception:
+        return  # check_gallery_sync already reports invalid JSON
+    slugs = [p["slug"] for p in data.get("photos", [])]
+    site = "https://neuralio444.github.io/prismthief.com"
+    ns = {
+        "sm": "http://www.sitemaps.org/schemas/sitemap/0.9",
+        "image": "http://www.google.com/schemas/sitemap-image/1.1",
+    }
+    try:
+        root = ET.parse(os.path.join(ROOT, "sitemap.xml")).getroot()
+    except Exception:
+        return  # check_xml already reports malformed XML
+    by_loc = {}
+    for url in root.findall("sm:url", ns):
+        loc = url.findtext("sm:loc", default="", namespaces=ns)
+        imgs = url.findall("image:image", ns)
+        by_loc[loc] = imgs
+        for img in imgs:
+            for tag in ("image:loc", "image:title", "image:caption"):
+                if not img.findtext(tag, default="", namespaces=ns):
+                    fail(f"sitemap: image entry under {loc} is missing {tag}")
+    gallery_imgs = by_loc.get(site + "/", [])
+    if len(gallery_imgs) != len(slugs):
+        fail(
+            f"sitemap: gallery URL carries {len(gallery_imgs)} image entries "
+            f"for {len(slugs)} photos"
+        )
+    for slug in slugs:
+        page_imgs = by_loc.get(f"{site}/photo/{slug}.html", [])
+        locs = [
+            img.findtext("image:loc", default="", namespaces=ns) for img in page_imgs
+        ]
+        if locs != [f"{site}/images/{slug}.jpg"]:
+            fail(f"sitemap: photo/{slug}.html does not carry exactly its own image entry")
+
+
 def main():
     check_refs()
     check_meta()
@@ -249,6 +291,7 @@ def main():
     check_exif_sync()
     check_photo_pages()
     check_alt_text()
+    check_sitemap_images()
     if failures:
         print("SITE CHECK FAILED:")
         for f in failures:

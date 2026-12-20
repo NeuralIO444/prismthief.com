@@ -28,6 +28,7 @@ import json
 import os
 import re
 import sys
+from xml.sax.saxutils import escape as xml_escape
 
 from PIL import Image
 
@@ -163,18 +164,38 @@ def alt_text(title, place, exif_line):
     return alt
 
 
-def write_sitemap(photos):
-    pages = [("", "1.0"), ("prints.html", "0.8"), ("presets.html", "0.7")]
-    pages += [(f"photo/{p['slug']}.html", "0.6") for p in photos]
-    urls = "\n".join(
-        f"  <url>\n    <loc>{SITE}/{p}</loc>\n    <lastmod>{TODAY}</lastmod>\n"
-        f"    <priority>{pri}</priority>\n  </url>"
-        for p, pri in pages
+def _image_entry(p):
+    return (
+        "    <image:image>\n"
+        f"      <image:loc>{SITE}/images/{p['slug']}.jpg</image:loc>\n"
+        f"      <image:title>{xml_escape(p['title'])}</image:title>\n"
+        f"      <image:caption>{xml_escape(p['alt'])}</image:caption>\n"
+        "    </image:image>"
     )
+
+
+def write_sitemap(photos):
+    # The gallery URL carries every photo's image entry; each photo page
+    # carries its own. prints/presets have no gallery images.
+    pages = [("", "1.0", photos), ("prints.html", "0.8", []), ("presets.html", "0.7", [])]
+    pages += [(f"photo/{p['slug']}.html", "0.6", [p]) for p in photos]
+    blocks = []
+    for path, pri, imgs in pages:
+        lines = [
+            "  <url>",
+            f"    <loc>{SITE}/{path}</loc>",
+            f"    <lastmod>{TODAY}</lastmod>",
+            f"    <priority>{pri}</priority>",
+        ]
+        lines += [_image_entry(p) for p in imgs]
+        lines.append("  </url>")
+        blocks.append("\n".join(lines))
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f"{urls}\n</urlset>\n"
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
+        + "\n".join(blocks)
+        + "\n</urlset>\n"
     )
     open(os.path.join(ROOT, "sitemap.xml"), "w").write(xml)
 
