@@ -301,6 +301,8 @@ footer {
 .steps li { margin-bottom: 8px; }
 .order-btn { display: inline-block; padding: 12px 22px; border: 1px solid var(--text); border-radius: 999px; color: var(--text); text-decoration: none; letter-spacing: 0.04em; }
 .order-btn:hover { background: var(--text); color: var(--bg); }
+.cta-row { margin-top: 30px; }
+.footer-sub { margin-top: 6px; }
 .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 30px; }
 .strip picture { display: block; }
 .strip img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; }

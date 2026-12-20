@@ -377,6 +377,7 @@ def photo_page_html(p, prev, nxt):
 
 <footer>
   <p>© 2026 Matt Ciaglia · Prism Thief · Los Angeles, CA</p>
+  <p class="footer-sub">Print drops and walk announcements go to the list first — <a href="https://prismthief.substack.com/subscribe" target="_blank" rel="noopener">subscribe on Substack</a>.</p>
 </footer>
 
 </body>
