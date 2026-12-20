@@ -75,3 +75,38 @@ Each issue carries its own acceptance checks; the lane runs an eval loop
 Final state is proven on the live site: policy meta present in served HTML,
 security.txt resolving, checker green, and a clean email-pattern grep over
 the built output.
+
+## Second pass — filed 2026-12-19 (issues #26–#31)
+
+The first pass (#23–#25) covered headers, repo settings, and spam. What
+remains, in value order:
+
+1. **Defacement watch (#26).** On a static site, served content that does
+   not trace to a commit is the compromise signal. The build emits a
+   manifest of expected page hashes; a scheduled check fetches the live
+   pages and compares. Mismatch = an issue opened + Matt alerted. Silence
+   otherwise.
+2. **Site snapshots (#27).** Periodic archive of the built site and photo
+   data stored outside GitHub. The realistic disaster is account lockout,
+   not intrusion; a snapshot means the site re-hosts within the hour. The
+   restore procedure is documented and test-run once, not assumed.
+3. **CodeQL (#28).** The pipeline parses image files Matt drops in —
+   untrusted input is where this site's real code risk lives. CodeQL scans
+   the Python tools and the JS on push, PR, and a weekly schedule.
+4. **CODEOWNERS (#29).** Changes to `.github/workflows` (and `tools/`)
+   arriving by PR require Matt's review — Dependabot PRs included. This
+   governs the PR path; the gallery bot's direct commits are covered by
+   the scoped-commit guard in #7 instead. Stated plainly so the coverage
+   is not oversold.
+5. **CSP tightening (#30).** Add `object-src 'none'`, `base-uri 'self'`,
+   `form-action 'none'` (the site has no forms) to the #23 policy; the
+   checker enforces the stricter set; zero violations verified in a real
+   browser before close.
+6. **Account hardening (#31, Matt's step).** Passkeys + 2FA review on the
+   GitHub account that owns this repo and KC-1, recovery codes stored
+   safely. Highest value on this list; the taps are Matt's, Ember stages
+   and walks through.
+
+Explicitly not pursued: HSTS/TLS tuning (GitHub's, handled), a WAF
+(requires the parked custom-domain decision, #22), and score-badge
+scanners (theater for a static site).
