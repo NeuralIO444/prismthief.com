@@ -179,7 +179,7 @@ def _image_entry(p):
 def write_sitemap(photos):
     # The gallery URL carries every photo's image entry; each photo page
     # carries its own. prints/presets have no gallery images.
-    pages = [("", "1.0", photos), ("prints.html", "0.8", []), ("presets.html", "0.7", [])]
+    pages = [("", "1.0", photos), ("prints.html", "0.8", []), ("presets.html", "0.7", []), ("los-angeles.html", "0.8", [])]
     pages += [(f"photo/{p['slug']}.html", "0.6", [p]) for p in photos]
     blocks = []
     for path, pri, imgs in pages:
@@ -354,6 +354,7 @@ def photo_page_html(p, prev, nxt):
     <a href="../index.html#about">About</a>
     <a href="../prints.html">Prints</a>
     <a href="../presets.html">Presets</a>
+    <a href="../los-angeles.html">Los Angeles</a>
     <a href="../index.html#contact">Contact</a>
   </nav>
 </header>
