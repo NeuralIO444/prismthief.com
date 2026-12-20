@@ -1,0 +1,101 @@
+# Prism Thief — Site Design Spec
+
+**Version:** v1 · 2026-12-19
+**Site:** GitHub Pages build of this repo (the gallery)
+**Status:** Approved direction; Scope A is the first build phase
+
+---
+
+## 1. North Star
+
+**A darkroom, not a feed.**
+
+Black-first. Images huge. Chrome minimal to the point of absence. The site should feel like prints laid out on a light table — quiet, deliberate, one frame at a time — not like scrolling a social feed.
+
+**Domain ruling (standing decision, do not revisit):** prismthief.com stays on Tumblr as the front door. This GitHub Pages site is the gallery. The domain does not move.
+
+---
+
+## 2. Design Principles
+
+1. **Black-first presentation.** The default ground is black. Frames sit on black the way prints sit in a darkroom tray; nothing competes with the image for luminance.
+2. **The photo is the interface.** Chrome recedes. Navigation, titles, and controls appear only as far as they serve the frame in front of the viewer, and get out of the way when idle.
+3. **Keyboard-first navigation.** Every primary action — step through a series, open a frame, return to the index, pull a random frame — is reachable and operable from the keyboard alone.
+4. **Quiet metadata.** Captions and technical data render in small monospaced type, subordinate to the image. Metadata informs; it never decorates.
+5. **Performance is a design feature.** Image weight is budgeted and enforced (see the audit gate in issue #9). A slow gallery is a broken gallery.
+6. **No social mechanics.** No comments, no likes, no follower counts. Instagram does that. This site presents work.
+
+---
+
+## 3. Features
+
+### 3.1 The Work
+
+**Sequence view.** Work is presented as edited series, not grids. A series opens as full-bleed frames stepped one at a time with the arrow keys (and swipe on touch). The only furniture is the series title and frame position (e.g. `3 / 14`). Esc returns to the index. (Scope A; builds on the keyboard work in issue #5.)
+
+**Contact-sheet view.** For film work, a series can be viewed as a contact sheet: the whole roll laid out with sprocket holes and frame numbers, misses included. The roll as-shot is the artifact; editing is shown, not hidden. (Scope B.)
+
+**Quiet EXIF captions.** The photo-drop pipeline extracts EXIF at build time — camera, lens, and film stock where present — and stores it in `gallery.json`. Gallery and sequence views render it as a small mono caption under each frame. Photos without EXIF render cleanly with no caption block. No manual step at publish time. (Scope A.)
+
+**Random frame.** A single key pulls one frame from the whole archive, full-screen. Serendipity instead of a sitemap. (Scope B.)
+
+### 3.2 The World
+
+**Walks page.** Upcoming Los Angeles photo walks: date, route, meeting point. After each walk, a "shot on this walk" wall shows attendee frames next to the host's — attendee work appears only with the photographer's permission. (Scope B.)
+
+**Field notes.** Short dated entries: one photo, roughly 100 words. Authored once and cross-posted from [prismthief.substack.com](https://prismthief.substack.com) so there is one writing home, not two. (Scope B.)
+
+**Process page.** The discipline behind the work: NOIR·5, the film stocks in rotation, and how rolls are shot and selected. This page is the differentiator — it documents a practice, not a gear list. (Scope B.)
+
+**Zine corner.** A shelf for #superbanalism zines: covers, issue info, and ordering while copies last. (Scope B.)
+
+### 3.3 Prints
+
+**Real prices and edition info.** Print listings carry actual prices and edition sizes (issue #1 — the current $60/$120/$240 figures are placeholders and must be replaced with Matt's numbers). (Scope A.)
+
+**Email capture.** One signup form, in the footer and on the prints page, feeding the mailing list. The list's home is the existing Substack — embed or link it; no new provider. The list exists for timed print drops and walk announcements. (Scope A.)
+
+**Timed print drops.** Prints are released in timed drops announced to the list, not sold through an always-open store. Scarcity is part of the model. (Scope C.)
+
+**Wall view.** A print rendered at true scale against a wall with a door frame for reference, so a buyer can feel the size before ordering. (Scope C.)
+
+---
+
+## 4. Scope
+
+### Scope A — first build phase
+
+- Audit fixes: 404 page paths (issue #2), service-worker version bump on rebuild (issue #4), keyboard-openable gallery (issue #5)
+- EXIF captions (§3.1)
+- Sequence view (§3.1)
+- Real print prices and edition info (issue #1)
+- Email capture (§3.3)
+
+Supporting engineering already filed: dependency pinning and Dependabot (issue #6), scoped bot auto-commit (issue #7), AVIF output (issue #8), performance/accessibility budget gate (issue #9). Identity alignment (JSON-LD vs canonical host, README correction) is issue #3.
+
+### Scope B
+
+- Walks page and post-walk attendee wall
+- Field notes (Substack cross-post)
+- Contact-sheet view
+- Process page
+- Zine corner (#superbanalism)
+- Random frame
+
+### Scope C
+
+- Timed print drops / store mechanics
+- Wall view
+
+### Out of scope
+
+- Comments, likes, and all other social features
+- Moving the prismthief.com domain off Tumblr
+- A CMS — the photo-drop pipeline (drop a JPG in `photos/`, the Action builds the gallery) remains the only publishing path
+
+---
+
+## 5. Reference
+
+- Audit and findings: `~/workspace/prismthief-site-audit-2026-12-19.md` (workspace copy)
+- Open issues at filing: #1–#9 on NeuralIO444/prismthief.com
