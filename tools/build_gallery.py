@@ -4,7 +4,9 @@
 Drop JPGs into photos/ and this script rebuilds the site's gallery:
   - resizes each photo to at most 1600px wide
   - writes images/<slug>.jpg + images/<slug>.webp
-  - pulls camera EXIF (model, aperture, shutter, ISO) into the caption
+  - pulls structured EXIF (camera, lens, aperture, shutter, ISO, and a film
+    stock only when a tag actually names one) into gallery.json and renders
+    it as a quiet caption under each frame
   - regenerates the gallery block in index.html between the GALLERY markers
   - regenerates the per-photo JSON-LD block between the PHOTODATA markers
   - rewrites sitemap.xml (with build dates) and feed.xml (new-photo RSS)
@@ -46,35 +48,105 @@ def title_from_slug(slug):
     return slug.replace("-", " ").title()
 
 
-def exif_line(path):
+# Film stocks are surfaced only when a file's own description/comment tag
+# names one — the pipeline never guesses a stock from exposure data.
+_STOCK_RE = re.compile(
+    r"Kodak\s+(?:Portra|Ektar|Gold|ColorPlus|UltraMax|Tri-X|T-Max|Ektachrome)"
+    r"(?:\s*\d{2,4})?"
+    r"|(?:Portra|Ektar)\s*\d{3}"
+    r"|(?:Tri-X|T-Max)\s*\d{3}"
+    r"|Fuji(?:film)?\s*(?:Superia|Velvia|Provia|Acros|Neopan)?(?:\s*\d{2,4})?"
+    r"|Ilford\s+(?:HP5|Delta|FP4|Pan\s*F|XP2|SFX|Kentmere)"
+    r"(?:\s*(?:PLUS\s*)?\d{2,4})?"
+    r"|(?:HP5|Delta|FP4)(?:\s+PLUS)?\s*\d{2,4}"
+    r"|CineStill\s*\d{3}[A-Z]?"
+    r"|Fomapan\s*\d{2,3}|Kentmere\s*\d{3}|Lomography|Bergger|Adox",
+    re.I,
+)
+
+
+def _clean_tag(value):
+    if value is None:
+        return ""
+    if isinstance(value, bytes):
+        value = value.decode("utf-8", "ignore")
+    return re.sub(r"\s+", " ", str(value)).strip(" \x00")
+
+
+def _stock_from_text(*texts):
+    for text in texts:
+        if text:
+            m = _STOCK_RE.search(text)
+            if m:
+                return re.sub(r"\s+", " ", m.group(0)).strip()
+    return ""
+
+
+def exif_data(path):
+    """Structured EXIF for one source photo — only facts the file itself
+    carries. Returns {} when the photo has no usable EXIF."""
+    data = {}
     try:
         img = Image.open(path)
         ex = img.getexif()
         if not ex:
-            return ""
-        model = str(ex.get(272, "")).strip()
+            return data
+        model = _clean_tag(ex.get(272))
         if model.upper().startswith("RICOH"):
             model = "Ricoh" + model[5:]
+        if model:
+            data["camera"] = model
         try:
             ifd = ex.get_ifd(0x8769)
         except Exception:
             ifd = {}
-        parts = []
-        if model:
-            parts.append(model)
-        fnum = ifd.get(33437)
-        if fnum:
-            parts.append(f"f/{float(fnum):g}")
-        expo = ifd.get(33434)
-        if expo:
-            e = float(expo)
-            parts.append(f"1/{round(1 / e)}" if 0 < e < 1 else f"{e:g}s")
-        iso = ifd.get(34855)
-        if iso:
-            parts.append(f"ISO {iso}")
-        return " · ".join(parts)
+        lens = _clean_tag(ifd.get(0xA434))
+        lens_make = _clean_tag(ifd.get(0xA433))
+        if lens and lens.strip("-— ") and lens.lower() not in ("unknown", "n/a"):
+            if lens_make and not lens.lower().startswith(lens_make.lower()):
+                lens = f"{lens_make} {lens}"
+            data["lens"] = lens
+        try:
+            fnum = float(ifd.get(33437) or 0)
+        except (TypeError, ValueError):
+            fnum = 0
+        if fnum > 0:
+            data["aperture"] = f"f/{fnum:g}"
+        try:
+            expo = float(ifd.get(33434) or 0)
+        except (TypeError, ValueError):
+            expo = 0
+        if expo > 0:
+            data["shutter"] = f"1/{round(1 / expo)}" if expo < 1 else f"{expo:g}s"
+        try:
+            iso = int(ifd.get(34855) or 0)
+        except (TypeError, ValueError):
+            iso = 0
+        if iso > 0:
+            data["iso"] = iso
+        comment = ifd.get(0x9286)
+        if isinstance(comment, bytes):
+            comment = re.sub(
+                r"^(ASCII|UNICODE|JIS)\x00+", "", comment.decode("utf-8", "ignore")
+            )
+        stock = _stock_from_text(_clean_tag(ex.get(270)), _clean_tag(comment))
+        if stock:
+            data["stock"] = stock
     except Exception:
-        return ""
+        return {}
+    return data
+
+
+def format_exif(data):
+    parts = []
+    for key in ("camera", "lens", "aperture", "shutter"):
+        if data.get(key):
+            parts.append(str(data[key]))
+    if data.get("iso"):
+        parts.append(f"ISO {data['iso']}")
+    if data.get("stock"):
+        parts.append(str(data["stock"]))
+    return " · ".join(parts)
 
 
 def write_sitemap():
@@ -103,7 +175,7 @@ def write_feed(photos):
 
     items = []
     for p in sorted(photos, key=lambda x: x["added"], reverse=True):
-        desc = p["title"] + (f" — {p['exif']}" if p["exif"] else "")
+        desc = p["title"] + (f" — {p['exif_line']}" if p["exif_line"] else "")
         items.append(
             "    <item>\n"
             f"      <title>{html.escape(p['title'])}</title>\n"
@@ -139,8 +211,8 @@ def photodata_block(photos):
             "creditText": "Matt Ciaglia",
             "creator": {"@type": "Person", "name": "Matt Ciaglia"},
         }
-        if p["exif"]:
-            obj["description"] = p["exif"]
+        if p["exif_line"]:
+            obj["description"] = p["exif_line"]
         elements.append(obj)
     doc = {
         "@context": "https://schema.org",
@@ -205,9 +277,16 @@ def main():
     ordered = []
     for p in data.get("photos", []):
         if p["slug"] in by_slug and all(o["slug"] != p["slug"] for o in ordered):
-            ordered.append(
-                {"slug": p["slug"], "title": p["title"], "added": p.get("added") or TODAY}
-            )
+            entry = {
+                "slug": p["slug"],
+                "title": p["title"],
+                "added": p.get("added") or TODAY,
+            }
+            # Hand-written fields survive rebuilds; the pipeline owns the rest.
+            for key in ("place", "story"):
+                if p.get(key):
+                    entry[key] = p[key]
+            ordered.append(entry)
     for f in files:
         s = slugify(f)
         if s not in known and all(o["slug"] != s for o in ordered):
@@ -227,7 +306,10 @@ def main():
             )
         img.save(os.path.join(IMAGES, slug + ".jpg"), quality=85)
         img.save(os.path.join(IMAGES, slug + ".webp"), "WEBP", quality=82)
-        exif = exif_line(src)
+        exif = exif_data(src)
+        line = format_exif(exif)
+        if exif:
+            entry["exif"] = exif
         photo_data.append(
             {
                 "slug": slug,
@@ -236,9 +318,10 @@ def main():
                 "w": img.width,
                 "h": img.height,
                 "exif": exif,
+                "exif_line": line,
             }
         )
-        small = f"<small>{html.escape(exif)}</small>" if exif else ""
+        small = f'<small class="exif">{html.escape(line)}</small>' if line else ""
         title = html.escape(entry["title"])
         figures.append(
             f'      <figure tabindex="0" role="button" aria-label="View {title} full screen"><picture><source srcset="images/{slug}.webp" type="image/webp">'

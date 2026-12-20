@@ -14,6 +14,7 @@ Exit code 0 = pass, 1 = failures printed to stdout.
 """
 import json
 import os
+import re
 import sys
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -130,12 +131,42 @@ def check_gallery_sync():
         fail(f"gallery: gallery.json lists {s} but photos/ does not have it")
 
 
+def check_exif_sync():
+    """gallery.json EXIF blocks and the rendered gallery captions must agree:
+    EXIF on record means a mono caption under the frame; no EXIF means no
+    caption furniture at all."""
+    try:
+        data = json.load(open(os.path.join(ROOT, "gallery.json")))
+    except Exception:
+        return  # check_gallery_sync already reports invalid JSON
+    index = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    figures = {}
+    for m in re.finditer(r"<figure.*?</figure>", index, re.S):
+        sm = re.search(r"images/([a-z0-9-]+)\.jpg", m.group(0))
+        if sm:
+            figures[sm.group(1)] = m.group(0)
+    allowed = {"camera", "lens", "aperture", "shutter", "iso", "stock"}
+    for p in data.get("photos", []):
+        fig = figures.get(p["slug"])
+        if fig is None:
+            continue  # check_gallery_sync reports the mismatch
+        exif = p.get("exif")
+        if exif:
+            if not isinstance(exif, dict) or not exif or not set(exif) <= allowed:
+                fail(f"gallery: {p['slug']} EXIF block in gallery.json is malformed")
+            if '<small class="exif">' not in fig:
+                fail(f"gallery: {p['slug']} has EXIF in gallery.json but no caption in index.html")
+        elif "<small" in fig:
+            fail(f"gallery: {p['slug']} renders a caption but gallery.json has no EXIF for it")
+
+
 def main():
     check_refs()
     check_meta()
     check_images()
     check_xml()
     check_gallery_sync()
+    check_exif_sync()
     if failures:
         print("SITE CHECK FAILED:")
         for f in failures:

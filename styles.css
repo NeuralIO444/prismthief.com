@@ -254,3 +254,5 @@ footer {
 .strip picture { display: block; }
 .strip img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
 .grid figcaption small { display: block; margin-top: 2px; font-size: 11px; opacity: 0.75; letter-spacing: 0.03em; }
+.grid figcaption small.exif, .lightbox p .exif { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+.lightbox p .exif { display: block; margin-top: 3px; font-size: 12px; }

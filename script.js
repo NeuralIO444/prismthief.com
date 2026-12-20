@@ -17,7 +17,15 @@
     var caption = figs[i].querySelector('figcaption');
     img.src = pic.currentSrc || pic.src;
     img.alt = pic.alt;
-    cap.textContent = caption ? caption.textContent : pic.alt;
+    var first = caption ? caption.firstChild : null;
+    cap.textContent = first ? first.textContent.trim() : pic.alt;
+    var exifEl = caption ? caption.querySelector('small.exif') : null;
+    if (exifEl && exifEl.textContent.trim()) {
+      var span = document.createElement('span');
+      span.className = 'exif';
+      span.textContent = exifEl.textContent;
+      cap.appendChild(span);
+    }
   }
 
   function open(i) {
