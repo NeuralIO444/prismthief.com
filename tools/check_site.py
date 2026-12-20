@@ -361,6 +361,33 @@ def check_security():
                 fail(f"{page}: un-pinned external resource <{tag}> -> {first}")
 
 
+def check_no_plaintext_email():
+    """Anti-spam (issue #25): no plaintext email address anywhere in the
+    built output a harvester can scrape — pages, photo pages, feed,
+    sitemap, JSON, scripts, styles, repo docs. Contact links carry the
+    address in data attributes and are assembled by contact.js at
+    runtime, so the contiguous string never ships."""
+    pattern = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+    targets = []
+    for name in sorted(os.listdir(ROOT)):
+        if name.endswith((".html", ".xml", ".json", ".js", ".css",
+                          ".webmanifest", ".txt", ".md")):
+            targets.append(name)
+    for sub in ("photo", ".well-known"):
+        subdir = os.path.join(ROOT, sub)
+        if os.path.isdir(subdir):
+            targets += [
+                f"{sub}/{f}" for f in sorted(os.listdir(subdir))
+                if os.path.isfile(os.path.join(subdir, f))
+            ]
+    for rel in targets:
+        text = open(
+            os.path.join(ROOT, rel), encoding="utf-8", errors="ignore"
+        ).read()
+        for m in pattern.finditer(text):
+            fail(f"{rel}: plaintext email address in built output ({m.group(0)})")
+
+
 def main():
     check_refs()
     check_meta()
@@ -372,6 +399,7 @@ def main():
     check_alt_text()
     check_sitemap_images()
     check_security()
+    check_no_plaintext_email()
     if failures:
         print("SITE CHECK FAILED:")
         for f in failures:

@@ -41,3 +41,7 @@ or phone.
   installable to a phone home screen.
 - Per-photo JSON-LD (ImageObject list) is generated into `index.html`
   between the PHOTODATA markers on every pipeline run.
+- Contact & anti-spam (SECURITY-SPEC.md): no plaintext email address
+  anywhere on the site — contact links are assembled by `contact.js` at
+  runtime — and **any future on-site form ships with a honeypot field and
+  a CAPTCHA, or it doesn't ship.**

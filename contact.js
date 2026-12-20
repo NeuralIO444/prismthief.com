@@ -17,6 +17,9 @@
     if (body) params.push('body=' + encodeURIComponent(body));
     if (params.length) href += '?' + params.join('&');
     el.setAttribute('href', href);
+    if (el.getAttribute('data-email-text') === 'address') {
+      el.textContent = user + '@' + domain;
+    }
   }
 
   function init() {
