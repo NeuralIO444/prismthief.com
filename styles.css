@@ -230,6 +230,57 @@ footer {
   line-height: 1;
 }
 
+/* Sequence view — full-bleed series stepper (issue #11) */
+.seq-entry { margin-bottom: 26px; }
+.seq-open {
+  padding: 10px 20px;
+  border: 1px solid var(--text);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.seq-open:hover { background: var(--text); color: var(--bg); }
+.seq-hint { color: var(--muted); font-size: 13px; margin-left: 10px; }
+
+.sequence {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--bg);
+}
+.sequence[hidden] { display: none; }
+.sequence img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.sequence-meta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 16px 22px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.82));
+  color: var(--text);
+  font-size: 15px;
+  letter-spacing: 0.05em;
+  pointer-events: none;
+}
+.sequence-meta #sequence-pos {
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 @media (max-width: 560px) {
   .site-head nav a { margin-left: 12px; font-size: 13px; }
   .grid { grid-template-columns: 1fr; }

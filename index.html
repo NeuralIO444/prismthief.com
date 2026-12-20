@@ -249,6 +249,7 @@
   <section id="work" class="section">
     <h2>Selected Work</h2>
     <p class="section-note">From the ongoing body of work, <em>Superbanalism</em> — the ordinary corners of the city most people drive past.</p>
+    <p class="seq-entry"><button class="seq-open" id="sequence-open" type="button">View as a sequence</button> <span class="seq-hint">Full screen, one frame at a time — arrow keys or swipe, Esc to return.</span></p>
     <div class="grid">
       <!-- GALLERY:START -->
       <figure tabindex="0" role="button" aria-label="View Concrete Geometry full screen"><picture><source srcset="images/concrete-geometry.avif" type="image/avif"><source srcset="images/concrete-geometry.webp" type="image/webp"><img src="images/concrete-geometry.jpg" width="1133" height="755" loading="lazy" alt="Concrete Geometry"></picture><figcaption><a class="photo-link" href="photo/concrete-geometry.html">Concrete Geometry</a></figcaption></figure>
@@ -316,6 +317,14 @@
   <button class="lightbox-close" aria-label="Close">×</button>
   <img id="lightbox-img" src="" alt="">
   <p id="lightbox-cap"></p>
+</div>
+
+<div class="sequence" id="sequence" role="dialog" aria-modal="true" aria-label="Photo sequence" tabindex="-1" hidden>
+  <img id="sequence-img" src="" alt="">
+  <div class="sequence-meta">
+    <span id="sequence-title"></span>
+    <span id="sequence-pos"></span>
+  </div>
 </div>
 
 <script src="script.js"></script>
