@@ -30,12 +30,13 @@ import re
 import sys
 from xml.sax.saxutils import escape as xml_escape
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PHOTOS = os.path.join(ROOT, "photos")
 IMAGES = os.path.join(ROOT, "images")
 PHOTO_PAGES = os.path.join(ROOT, "photo")
+OG_DIR = os.path.join(IMAGES, "og")
 DATA = os.path.join(ROOT, "gallery.json")
 INDEX = os.path.join(ROOT, "index.html")
 SITE = "https://neuralio444.github.io/prismthief.com"
@@ -328,6 +329,11 @@ def photo_page_html(p, prev, nxt):
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="{SITE}/photo/{slug}.html">
+<meta property="og:image" content="{SITE}/images/og/{slug}.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title} — Prism Thief">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{SITE}/images/og/{slug}.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
@@ -390,6 +396,94 @@ def write_photo_pages(photos):
             os.remove(os.path.join(PHOTO_PAGES, f))
 
 
+_FONT_CANDIDATES = {
+    "bold": (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    ),
+    "mono": (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf",
+        "/usr/share/fonts/truetype/inconsolata/Inconsolata.otf",
+    ),
+}
+
+
+def _font(kind, size):
+    for path in _FONT_CANDIDATES[kind]:
+        if os.path.exists(path):
+            try:
+                return ImageFont.truetype(path, size)
+            except Exception:
+                continue
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
+
+
+def _fit_font(draw, text, kind, start, floor, max_width):
+    size = start
+    while size > floor:
+        font = _font(kind, size)
+        if draw.textlength(text, font=font) <= max_width:
+            return font
+        size -= 4
+    return _font(kind, floor)
+
+
+def make_og_card(src_img, title, sub, out_path):
+    """1200x630 share card: the photo full-bleed, a dark gradient rising
+    from the bottom edge, the title in the site's heavy sans and a mono
+    byline — the styles.css treatment (near-black, #f2f2f2 type) as closely
+    as Pillow allows."""
+    W, H = 1200, 630
+    img = src_img.convert("RGB")
+    scale = max(W / img.width, H / img.height)
+    img = img.resize(
+        (round(img.width * scale), round(img.height * scale)), Image.LANCZOS
+    )
+    x = (img.width - W) // 2
+    y = (img.height - H) // 2
+    img = img.crop((x, y, x + W, y + H))
+    band_h = 250
+    ramp = Image.new("L", (1, band_h))
+    for i in range(band_h):
+        ramp.putpixel((0, i), int(205 * (i / band_h) ** 1.5))
+    img.paste(Image.new("RGB", (W, band_h), (0, 0, 0)), (0, H - band_h),
+              ramp.resize((W, band_h)))
+    draw = ImageDraw.Draw(img)
+    title_font = _fit_font(draw, title, "bold", 68, 28, W - 96)
+    draw.text((48, H - 152), title, font=title_font, fill=(242, 242, 242))
+    sub_font = _fit_font(draw, sub, "mono", 25, 16, W - 96)
+    draw.text((50, H - 76), sub, font=sub_font, fill=(198, 198, 198))
+    img.save(out_path, quality=82)
+
+
+def write_og_cards(photos):
+    os.makedirs(OG_DIR, exist_ok=True)
+    for p in photos:
+        src = Image.open(os.path.join(IMAGES, p["slug"] + ".jpg"))
+        make_og_card(
+            src,
+            p["title"],
+            "PRISM THIEF · LOS ANGELES STREET PHOTOGRAPHY",
+            os.path.join(OG_DIR, p["slug"] + ".jpg"),
+        )
+    hero = os.path.join(IMAGES, "after-hours.jpg")
+    if os.path.exists(hero):
+        make_og_card(
+            Image.open(hero),
+            "PRISM THIEF",
+            "LOS ANGELES STREET PHOTOGRAPHY · MATT CIAGLIA",
+            os.path.join(OG_DIR, "site.jpg"),
+        )
+    live = {p["slug"] + ".jpg" for p in photos} | {"site.jpg"}
+    for f in os.listdir(OG_DIR):
+        if f.endswith(".jpg") and f not in live:
+            os.remove(os.path.join(OG_DIR, f))
+
+
 def bump_sw_version():
     """Stamp sw.js VERSION with a hash of everything the service worker
     serves, so any rebuild (new/replaced photo, page change) retires the
@@ -400,10 +494,12 @@ def bump_sw_version():
                  os.path.join(ROOT, "feed.xml")):
         with open(path, "rb") as fh:
             h.update(fh.read())
-    for name in sorted(os.listdir(IMAGES)):
-        h.update(name.encode())
-        with open(os.path.join(IMAGES, name), "rb") as fh:
-            h.update(fh.read())
+    for dirpath, _dirs, names in os.walk(IMAGES):
+        for name in sorted(names):
+            path = os.path.join(dirpath, name)
+            h.update(os.path.relpath(path, ROOT).encode())
+            with open(path, "rb") as fh:
+                h.update(fh.read())
     version = "prismthief-" + h.hexdigest()[:10]
     sw_path = os.path.join(ROOT, "sw.js")
     src = open(sw_path).read()
@@ -549,6 +645,7 @@ def main():
         print("WARNING: PHOTODATA markers not found in index.html; JSON-LD skipped")
     open(INDEX, "w").write(page)
 
+    write_og_cards(photo_data)
     write_photo_pages(photo_data)
     write_sitemap(photo_data)
     write_feed(photo_data)

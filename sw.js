@@ -3,7 +3,7 @@
    content-addressed by name and change rarely). VERSION is stamped
    automatically by tools/build_gallery.py on every rebuild — a new
    stamp retires the old cache. */
-const VERSION = 'prismthief-76d5d917c5';
+const VERSION = 'prismthief-8dbbcd57f2';
 const CORE = ['./', 'index.html', 'prints.html', 'presets.html', 'styles.css', 'script.js', 'manifest.webmanifest'];
 
 self.addEventListener('install', event => {

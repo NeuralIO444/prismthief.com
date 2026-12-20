@@ -75,6 +75,11 @@ def check_meta():
         ]:
             if needle not in text:
                 fail(f"{page}: missing {label}")
+        m = re.search(r'property="og:image" content="([^"]+)"', text)
+        if m and "/images/" in m.group(1):
+            local = "images/" + m.group(1).split("/images/", 1)[1]
+            if not os.path.exists(os.path.join(ROOT, local)):
+                fail(f"{page}: og:image target {local} does not exist")
     index = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     if "PHOTODATA:START" not in index:
         fail("index.html: photo-data JSON-LD block missing")
@@ -83,12 +88,17 @@ def check_meta():
 def check_images():
     images = os.path.join(ROOT, "images")
     total = 0
-    for f in sorted(os.listdir(images)):
-        size = os.path.getsize(os.path.join(images, f))
-        total += size
-        if size > IMAGE_BUDGET:
-            fail(f"images/{f}: {size // 1024} KB over the {IMAGE_BUDGET // 1000} KB budget")
-    print(f"images/: {len(os.listdir(images))} files, {total // 1024} KB total")
+    count = 0
+    for dirpath, _dirs, names in os.walk(images):
+        for f in sorted(names):
+            path = os.path.join(dirpath, f)
+            size = os.path.getsize(path)
+            total += size
+            count += 1
+            if size > IMAGE_BUDGET:
+                rel = os.path.relpath(path, ROOT)
+                fail(f"{rel}: {size // 1024} KB over the {IMAGE_BUDGET // 1000} KB budget")
+    print(f"images/: {count} files, {total // 1024} KB total")
 
 
 def check_xml():
@@ -221,6 +231,14 @@ def check_photo_pages():
         text = open(path, encoding="utf-8").read()
         if '"@type": "ImageObject"' not in text:
             fail(f"photo/{slug}.html: ImageObject JSON-LD missing")
+        og = (
+            "https://neuralio444.github.io/prismthief.com"
+            f"/images/og/{slug}.jpg"
+        )
+        if f'property="og:image" content="{og}"' not in text:
+            fail(f"photo/{slug}.html: og:image does not point at its generated card")
+        if not os.path.exists(os.path.join(ROOT, "images", "og", slug + ".jpg")):
+            fail(f"images/og/{slug}.jpg: OG card missing (run the pipeline)")
         parser = RefCollector()
         parser.feed(text)
         for ref in parser.refs:
