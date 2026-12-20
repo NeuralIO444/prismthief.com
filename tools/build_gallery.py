@@ -14,8 +14,10 @@ Drop JPGs into photos/ and this script rebuilds the site's gallery:
   - removes outputs for photos no longer in photos/
 
 Titles live in gallery.json (repo root), keyed by slug, and survive rebuilds.
-New photos get a title from their filename and an "added" date stamp;
-edit gallery.json to rename or reorder.
+Each entry also records its source filename ("src"); a photo publishes under
+the slug of its title, so giving a photo a real title renames its published
+files (images/, photo page, sitemap, feed — all regenerated in the same run)
+on the next build. Edit gallery.json to rename or reorder.
 Runs locally and in GitHub Actions (.github/workflows/gallery.yml).
 """
 import datetime
@@ -149,6 +151,16 @@ def format_exif(data):
     if data.get("stock"):
         parts.append(str(data["stock"]))
     return " · ".join(parts)
+
+
+def alt_text(title, place, exif_line):
+    """Descriptive alt text built from the facts on record: the photo's
+    title, its place when gallery.json carries one, and its EXIF caption."""
+    alt = title
+    tail = ", ".join(x for x in (place, exif_line) if x)
+    if tail:
+        alt = f"{title} — {tail}"
+    return alt
 
 
 def write_sitemap(photos):
@@ -322,7 +334,7 @@ def photo_page_html(p, prev, nxt):
   <section class="section photo-page">
     <p class="back-link"><a href="../index.html#work">← All work</a></p>
     <figure class="photo-full">
-      <picture><source srcset="../images/{slug}.webp" type="image/webp"><img src="../images/{slug}.jpg" width="{p['w']}" height="{p['h']}" alt="{title}"></picture>
+      <picture><source srcset="../images/{slug}.webp" type="image/webp"><img src="../images/{slug}.jpg" width="{p['w']}" height="{p['h']}" alt="{html.escape(p['alt'], quote=True)}"></picture>
       <figcaption>
         <span class="photo-title">{title}</span>{place}{small}
       </figcaption>
@@ -393,40 +405,65 @@ def main():
     data = {"photos": []}
     if os.path.exists(DATA):
         data = json.load(open(DATA))
-    known = {p["slug"]: p for p in data.get("photos", [])}
 
     files = sorted(
         f for f in os.listdir(PHOTOS) if f.lower().endswith((".jpg", ".jpeg"))
     )
-    by_slug = {}
-    for f in files:
-        by_slug.setdefault(slugify(f), f)
 
-    # Order: existing gallery.json order first, then new photos by filename.
+    # Match gallery.json entries to source files: by the recorded "src"
+    # filename when present, else by the legacy rule (slug == slugified
+    # filename). Order: existing gallery.json order first, then new drops.
     ordered = []
+    used_files = set()
     for p in data.get("photos", []):
-        if p["slug"] in by_slug and all(o["slug"] != p["slug"] for o in ordered):
-            entry = {
-                "slug": p["slug"],
-                "title": p["title"],
-                "added": p.get("added") or TODAY,
-            }
-            # Hand-written fields survive rebuilds; the pipeline owns the rest.
-            for key in ("place", "story"):
-                if p.get(key):
-                    entry[key] = p[key]
-            ordered.append(entry)
+        src = p.get("src")
+        if src not in files:
+            src = next(
+                (f for f in files if slugify(f) == p["slug"] and f not in used_files),
+                None,
+            )
+        if src is None or src in used_files:
+            continue
+        used_files.add(src)
+        entry = {
+            "slug": p["slug"],
+            "title": p["title"],
+            "added": p.get("added") or TODAY,
+            "src": src,
+        }
+        # Hand-written fields survive rebuilds; the pipeline owns the rest.
+        for key in ("place", "story"):
+            if p.get(key):
+                entry[key] = p[key]
+        ordered.append(entry)
     for f in files:
-        s = slugify(f)
-        if s not in known and all(o["slug"] != s for o in ordered):
-            ordered.append({"slug": s, "title": title_from_slug(s), "added": TODAY})
+        if f not in used_files:
+            s = slugify(f)
+            ordered.append(
+                {"slug": s, "title": title_from_slug(s), "added": TODAY, "src": f}
+            )
+
+    # Descriptive slugs: a photo publishes under the slug of its title, so
+    # setting a real title in gallery.json renames the published files (and
+    # every generated reference) on the next build. Collisions get a -2, -3
+    # suffix; auto-generated titles slugify back to the filename slug, so
+    # un-renamed drops keep their camera-name slug until they get a title.
+    taken = set(PROTECTED)
+    for entry in ordered:
+        base = slugify(entry["title"]) or entry["slug"]
+        final, n = base, 2
+        while final in taken:
+            final = f"{base}-{n}"
+            n += 1
+        taken.add(final)
+        entry["slug"] = final
 
     figures = []
     photo_data = []
     live_slugs = set()
     for entry in ordered:
         slug = entry["slug"]
-        src = os.path.join(PHOTOS, by_slug[slug])
+        src = os.path.join(PHOTOS, entry["src"])
         live_slugs.add(slug)
         img = Image.open(src).convert("RGB")
         if img.width > MAXW:
@@ -439,6 +476,7 @@ def main():
         line = format_exif(exif)
         if exif:
             entry["exif"] = exif
+        alt = alt_text(entry["title"], entry.get("place"), line)
         photo_data.append(
             {
                 "slug": slug,
@@ -450,13 +488,14 @@ def main():
                 "exif_line": line,
                 "place": entry.get("place"),
                 "story": entry.get("story"),
+                "alt": alt,
             }
         )
         small = f'<small class="exif">{html.escape(line)}</small>' if line else ""
         title = html.escape(entry["title"])
         figures.append(
             f'      <figure tabindex="0" role="button" aria-label="View {title} full screen"><picture><source srcset="images/{slug}.webp" type="image/webp">'
-            f'<img src="images/{slug}.jpg" width="{img.width}" height="{img.height}" loading="lazy" alt="{title}"></picture>'
+            f'<img src="images/{slug}.jpg" width="{img.width}" height="{img.height}" loading="lazy" alt="{html.escape(alt, quote=True)}"></picture>'
             f'<figcaption><a class="photo-link" href="photo/{slug}.html">{title}</a>{small}</figcaption></figure>'
         )
 

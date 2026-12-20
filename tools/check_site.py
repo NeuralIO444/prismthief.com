@@ -105,30 +105,73 @@ def check_gallery_sync():
     except Exception as e:
         fail(f"gallery.json: invalid ({e})")
         return
-    slugs = [p["slug"] for p in data.get("photos", [])]
-    for slug in slugs:
+    entries = data.get("photos", [])
+    photo_files = {
+        f
+        for f in os.listdir(os.path.join(ROOT, "photos"))
+        if f.lower().endswith((".jpg", ".jpeg"))
+    }
+
+    def slugify(name):
+        return re.sub(
+            r"[^a-z0-9]+", "-", os.path.splitext(name)[0].lower()
+        ).strip("-")
+
+    matched = set()
+    for p in entries:
+        slug = p["slug"]
         for ext in ("jpg", "webp"):
             if not os.path.exists(os.path.join(ROOT, "images", f"{slug}.{ext}")):
                 fail(f"gallery: images/{slug}.{ext} missing")
-    photos = {
-        os.path.splitext(f)[0].lower().replace(" ", "-")
-        for f in os.listdir(os.path.join(ROOT, "photos"))
-        if f.lower().endswith((".jpg", ".jpeg"))
-    }
-    import re
+        # The published slug must be the title's slug (a -N collision suffix
+        # is the only sanctioned deviation).
+        base = slugify(p["title"])
+        if slug != base and not re.fullmatch(re.escape(base) + r"-\d+", slug):
+            fail(f"gallery: {slug} is not the slug of its title (run the pipeline)")
+        src = p.get("src")
+        if src:
+            if src not in photo_files:
+                fail(f"gallery: {slug} records src {src} but photos/ does not have it")
+            matched.add(src)
+        else:
+            hit = next((f for f in photo_files if slugify(f) == slug), None)
+            if hit is None:
+                fail(f"gallery: gallery.json lists {slug} but photos/ does not have it")
+            else:
+                matched.add(hit)
+    for f in sorted(photo_files - matched):
+        fail(f"gallery: photos/ has {f} but gallery.json does not (run the pipeline)")
 
-    def slugify(name):
-        return re.sub(r"[^a-z0-9]+", "-", os.path.splitext(name)[0].lower()).strip("-")
 
-    photo_slugs = {
-        slugify(f)
-        for f in os.listdir(os.path.join(ROOT, "photos"))
-        if f.lower().endswith((".jpg", ".jpeg"))
-    }
-    for s in photo_slugs - set(slugs):
-        fail(f"gallery: photos/ has {s} but gallery.json does not (run the pipeline)")
-    for s in set(slugs) - photo_slugs:
-        fail(f"gallery: gallery.json lists {s} but photos/ does not have it")
+def check_alt_text():
+    """Every gallery and photo-page image carries the generated alt text
+    (title + place + EXIF caption) — present, non-empty, and in agreement
+    between the gallery figure and the photo page."""
+    try:
+        data = json.load(open(os.path.join(ROOT, "gallery.json")))
+    except Exception:
+        return  # check_gallery_sync already reports invalid JSON
+    index = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    gallery_alt = {}
+    for m in re.finditer(r"<figure.*?</figure>", index, re.S):
+        sm = re.search(r"images/([a-z0-9-]+)\.jpg", m.group(0))
+        am = re.search(r'<img[^>]*\balt="([^"]*)"', m.group(0))
+        if sm:
+            gallery_alt[sm.group(1)] = am.group(1) if am else None
+    for p in data.get("photos", []):
+        slug = p["slug"]
+        alt = gallery_alt.get(slug)
+        if not alt:
+            fail(f"gallery: {slug} image has no alt text in index.html")
+            continue
+        if alt == p["title"] and (p.get("place") or p.get("exif")):
+            fail(f"gallery: {slug} alt text ignores its place/EXIF (run the pipeline)")
+        page_path = os.path.join(ROOT, "photo", slug + ".html")
+        if os.path.exists(page_path):
+            text = open(page_path, encoding="utf-8").read()
+            pm = re.search(r'<img[^>]*\balt="([^"]*)"', text)
+            if not pm or pm.group(1) != alt:
+                fail(f"photo/{slug}.html: alt text missing or differs from the gallery")
 
 
 def check_exif_sync():
@@ -205,6 +248,7 @@ def main():
     check_gallery_sync()
     check_exif_sync()
     check_photo_pages()
+    check_alt_text()
     if failures:
         print("SITE CHECK FAILED:")
         for f in failures:
