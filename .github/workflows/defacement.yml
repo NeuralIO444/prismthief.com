@@ -1,0 +1,57 @@
+name: Defacement watch
+
+# Issue #26: once a day, compare the live site against site-manifest.json
+# at this head. On match the run is green and silent. On mismatch it
+# re-checks after a pause (Pages deploys can lag a fresh push) and only
+# then opens one issue and fails the run.
+on:
+  schedule:
+    - cron: "23 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Compare live site against the manifest
+        id: check
+        run: |
+          if python tools/check_live.py; then
+            echo "result=match" >> "$GITHUB_OUTPUT"
+          else
+            echo "First pass mismatched — waiting 180s for any in-flight Pages deploy, then re-checking"
+            sleep 180
+            if python tools/check_live.py; then
+              echo "result=match" >> "$GITHUB_OUTPUT"
+            else
+              echo "result=mismatch" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+      - name: Open an issue on mismatch (one open issue at a time)
+        if: steps.check.outputs.result == 'mismatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open_count=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "DEFACEMENT in:title" --json number --jq 'length')
+          if [ "$open_count" = "0" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" \
+              --title "DEFACEMENT: live site does not match the repo manifest" \
+              --body "The scheduled defacement watch (.github/workflows/defacement.yml) fetched the live site and found files whose SHA-256 hashes do not match site-manifest.json at the repo head — after a 180-second re-check to rule out a Pages deploy still in flight.
+
+          Served content that does not trace to a commit is the compromise signal this watch exists for. Investigate before the next scheduled run: compare the mismatching files against the repo, and check the Pages deployment and repo push history for anything unaccounted for.
+
+          Run details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          else
+            echo "A DEFACEMENT issue is already open — not filing a duplicate."
+          fi
+      - name: Fail the run on mismatch
+        if: steps.check.outputs.result == 'mismatch'
+        run: exit 1

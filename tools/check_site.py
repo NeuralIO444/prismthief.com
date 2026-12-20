@@ -395,6 +395,25 @@ def check_no_plaintext_email():
             fail(f"{rel}: plaintext email address in built output ({m.group(0)})")
 
 
+def check_manifest_sync():
+    """Defacement watch (issue #26): site-manifest.json must equal a
+    fresh hash of the served tree. build_gallery.py regenerates it on
+    every build; after a hand edit to any served file, run
+    `python tools/make_manifest.py`."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import make_manifest
+    manifest_path = os.path.join(ROOT, "site-manifest.json")
+    if not os.path.exists(manifest_path):
+        fail("site-manifest.json missing — run python tools/make_manifest.py")
+        return
+    recorded = json.load(open(manifest_path, encoding="utf-8")).get("files", {})
+    current = make_manifest.compute_manifest(ROOT)["files"]
+    for rel in sorted(set(recorded) | set(current)):
+        if recorded.get(rel) != current.get(rel):
+            fail(f"site-manifest.json out of sync for {rel} — "
+                 "run python tools/make_manifest.py")
+
+
 def main():
     check_refs()
     check_meta()
@@ -407,6 +426,7 @@ def main():
     check_sitemap_images()
     check_security()
     check_no_plaintext_email()
+    check_manifest_sync()
     if failures:
         print("SITE CHECK FAILED:")
         for f in failures:

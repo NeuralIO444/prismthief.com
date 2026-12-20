@@ -659,7 +659,12 @@ def main():
         json.dump({"photos": ordered}, fh, indent=2)
         fh.write("\n")
     bump_sw_version()
-    print(f"Gallery built: {len(figures)} photos; sitemap + feed regenerated")
+    # Defacement watch (issue #26): every build rehashes the served tree,
+    # so the live-vs-repo comparison never false-alarms on a photo drop.
+    import make_manifest
+    manifest = make_manifest.write_manifest()
+    print(f"Gallery built: {len(figures)} photos; sitemap + feed regenerated; "
+          f"manifest rehashed ({len(manifest['files'])} files)")
     return 0
 
 
