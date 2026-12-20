@@ -1,3 +1,4 @@
+# test: CODEOWNERS probe (issue #29) — not for merge
 name: Site checks
 
 on:
