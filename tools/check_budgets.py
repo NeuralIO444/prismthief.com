@@ -38,7 +38,12 @@ ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(
 EAGER_BUDGET = 400_000        # bytes of non-lazy image weight per page
 TOTAL_BUDGET = 750_000        # bytes of image weight per page, default
 TOTAL_BUDGETS = {             # pages whose weight is the gallery itself
-    "index.html": 2_600_000,
+    # index carries the rotating draw since issue #36 (measured 1,813 KB
+    # on the first draw, 2026-12-21; monthly draws vary, hence headroom).
+    "index.html": 2_200_000,
+    # selected.html inherited the curated gallery — and its budget —
+    # from index.html in the same move (measured 1,992 KB).
+    "selected.html": 2_600_000,
 }
 failures = []
 

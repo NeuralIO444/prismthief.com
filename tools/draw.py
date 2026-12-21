@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""Prism Thief rotating draw (issue #36).
+
+The Work wall on index.html is a monthly random draw from the Tumblr
+archive. This tool performs one rotation:
+
+  - fetches the blog's public RSS feed (no API key; plain page fetches
+    hit a bot challenge, the feed does not)
+  - collects the unique photos in the feed, preferring each photo's
+    s1280x1920 srcset variant
+  - shuffles and picks DRAW_COUNT frames, avoiding the previous draw's
+    frames whenever the pool is big enough to allow it
+  - downloads the picks into draw/ and gives them the gallery pipeline's
+    treatment (JPG + WebP + AVIF at the pipeline's quality settings,
+    resized to at most MAXW px wide — tiles never display wider)
+  - records the draw in draw.json (the previous-draw memory lives there)
+  - regenerates the block between the DRAW markers in index.html
+  - restamps sw.js and rehashes site-manifest.json, like every build
+
+The drawn photos are a rotating showcase, not products: they never enter
+gallery.json, the per-photo pages, or the prints machinery. A tile links
+to its Tumblr post when the feed provided the post URL.
+
+Monthly rotation (run from the repo root):
+
+    python3 tools/draw.py
+
+then stage draw/, draw.json, index.html, sw.js and site-manifest.json,
+commit, and push. Runs locally; needs network access to the feed and to
+Tumblr's media CDN.
+"""
+import datetime
+import html
+import io
+import json
+import os
+import random
+import re
+import sys
+import urllib.request
+import xml.etree.ElementTree as ET
+
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+INDEX = os.path.join(ROOT, "index.html")
+DRAW_DIR = os.path.join(ROOT, "draw")
+DRAW_DATA = os.path.join(ROOT, "draw.json")
+FEED_URL = "https://prismthief.tumblr.com/rss"
+DRAW_COUNT = 32
+MAXW = 640
+UA = {"User-Agent": "Mozilla/5.0 (prismthief draw tool; +https://prismthief.com)"}
+FALLBACK_ALT = "Prism Thief photograph from the Tumblr archive"
+
+
+def fetch(url):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return resp.read()
+
+
+def parse_srcset(srcset):
+    """[(url, width)] from a srcset attribute value."""
+    out = []
+    for part in srcset.split(","):
+        bits = part.strip().split()
+        if not bits:
+            continue
+        width = 0
+        if len(bits) > 1 and bits[1].endswith("w"):
+            try:
+                width = int(bits[1][:-1])
+            except ValueError:
+                width = 0
+        out.append((bits[0], width))
+    return out
+
+
+def photo_key(url):
+    """Identity of one Tumblr photo across its size variants: the media
+    hash + post/photo segment of the CDN path."""
+    parts = url.split("/")
+    if len(parts) >= 7:
+        return parts[3] + "/" + parts[4]
+    return url
+
+
+def file_stem(url):
+    parts = url.split("/")
+    return parts[4] if len(parts) >= 7 else re.sub(r"[^a-z0-9-]+", "-", url.lower())
+
+
+def feed_pool():
+    """Unique photos from the RSS feed: {key: {url, post, alt}}.
+    The s1280x1920 variant wins; otherwise the widest srcset entry."""
+    raw = fetch(FEED_URL)
+    root = ET.fromstring(raw)
+    pool = {}
+    for item in root.iter("item"):
+        post = (item.findtext("link") or "").strip()
+        desc = item.findtext("description") or ""
+        for tag in re.findall(r"<img\b[^>]*>", desc):
+            sm = re.search(r'srcset="([^"]+)"', tag)
+            if not sm:
+                continue
+            candidates = parse_srcset(html.unescape(sm.group(1)))
+            if not candidates:
+                continue
+            chosen = next(
+                (u for u, _w in candidates if "/s1280x1920/" in u),
+                max(candidates, key=lambda c: c[1])[0],
+            )
+            am = re.search(r'alt="([^"]*)"', tag)
+            alt = re.sub(r"\s+", " ", html.unescape(am.group(1))).strip() if am else ""
+            key = photo_key(chosen)
+            if key not in pool:
+                pool[key] = {"url": chosen, "post": post, "alt": alt}
+    return pool
+
+
+def previous_keys():
+    if not os.path.exists(DRAW_DATA):
+        return set()
+    try:
+        data = json.load(open(DRAW_DATA))
+    except Exception:
+        return set()
+    return {f["key"] for f in data.get("frames", []) if f.get("key")}
+
+
+def pick(pool, count, prev, rng):
+    keys = list(pool)
+    rng.shuffle(keys)
+    fresh = [k for k in keys if k not in prev]
+    stale = [k for k in keys if k in prev]
+    chosen = fresh[:count]
+    if len(chosen) < count:
+        chosen += stale[: count - len(chosen)]
+    return chosen, len([k for k in chosen if k in prev])
+
+
+def process(url):
+    """Download one photo and give it the pipeline treatment.
+    Returns (image, ) resized to at most MAXW wide."""
+    img = Image.open(io.BytesIO(fetch(url))).convert("RGB")
+    if img.width > MAXW:
+        img = img.resize(
+            (MAXW, round(img.height * MAXW / img.width)), Image.LANCZOS
+        )
+    return img
+
+
+def figure_html(frame):
+    stem = frame["file"]
+    alt = html.escape(frame["alt"], quote=True)
+    pic = (
+        f'<picture><source srcset="draw/{stem}.avif" type="image/avif">'
+        f'<source srcset="draw/{stem}.webp" type="image/webp">'
+        f'<img src="draw/{stem}.jpg" width="{frame["w"]}" height="{frame["h"]}" '
+        f'loading="lazy" alt="{alt}"></picture>'
+    )
+    if frame.get("post"):
+        pic = (
+            f'<a href="{html.escape(frame["post"], quote=True)}" '
+            f'target="_blank" rel="noopener">{pic}</a>'
+        )
+    return f"      <figure>{pic}</figure>"
+
+
+def regenerate_index(frames, month_label, next_swap_label):
+    figures = "\n".join(figure_html(f) for f in frames)
+    block = (
+        "<!-- DRAW:START -->\n"
+        '    <div class="draw-line">\n'
+        "      <h2>Work — a rotating draw from the Tumblr archive</h2>\n"
+        f'      <p class="draw-meta">{month_label} draw · {len(frames)} frames · '
+        f"Next swap {next_swap_label}</p>\n"
+        "    </div>\n"
+        '    <div class="draw-grid">\n'
+        + figures
+        + "\n    </div>\n"
+        "    <!-- DRAW:END -->"
+    )
+    page = open(INDEX).read()
+    page, n = re.subn(
+        r"<!-- DRAW:START -->.*?<!-- DRAW:END -->",
+        lambda _m: block,
+        page,
+        flags=re.S,
+    )
+    if n != 1:
+        print("ERROR: DRAW markers not found in index.html", file=sys.stderr)
+        return False
+    open(INDEX, "w").write(page)
+    return True
+
+
+def main(argv):
+    count = DRAW_COUNT
+    seed = None
+    args = list(argv)
+    while args:
+        a = args.pop(0)
+        if a == "--count" and args:
+            count = int(args.pop(0))
+        elif a == "--seed" and args:
+            seed = int(args.pop(0))
+        else:
+            print(f"unknown argument: {a}", file=sys.stderr)
+            return 2
+    rng = random.Random(seed) if seed is not None else random.Random()
+
+    pool = feed_pool()
+    if not pool:
+        print("ERROR: no photos found in the RSS feed", file=sys.stderr)
+        return 1
+    prev = previous_keys()
+    chosen, repeats = pick(pool, count, prev, rng)
+    if len(chosen) < count:
+        print(f"WARNING: pool has only {len(pool)} photos; drawing all of them")
+
+    os.makedirs(DRAW_DIR, exist_ok=True)
+    frames = []
+    used_stems = set()
+    for key in chosen:
+        entry = pool[key]
+        stem = file_stem(entry["url"])
+        base, n = stem, 2
+        while stem in used_stems:
+            stem = f"{base}-{n}"
+            n += 1
+        used_stems.add(stem)
+        img = process(entry["url"])
+        img.save(os.path.join(DRAW_DIR, stem + ".jpg"), quality=85)
+        img.save(os.path.join(DRAW_DIR, stem + ".webp"), "WEBP", quality=82)
+        img.save(os.path.join(DRAW_DIR, stem + ".avif"), "AVIF", quality=70)
+        frames.append(
+            {
+                "key": key,
+                "file": stem,
+                "post": entry["post"],
+                "source": entry["url"],
+                "alt": entry["alt"] or FALLBACK_ALT,
+                "w": img.width,
+                "h": img.height,
+            }
+        )
+
+    # Remove last draw's files that did not make this draw.
+    for f in os.listdir(DRAW_DIR):
+        stem, ext = os.path.splitext(f)
+        if ext.lower() in (".jpg", ".webp", ".avif") and stem not in used_stems:
+            os.remove(os.path.join(DRAW_DIR, f))
+
+    today = datetime.date.today()
+    month_label = today.strftime("%B %Y")
+    if today.month == 12:
+        nxt = datetime.date(today.year + 1, 1, 1)
+    else:
+        nxt = datetime.date(today.year, today.month + 1, 1)
+    next_swap_label = nxt.strftime("%b ") + "1"
+    data = {
+        "month": month_label,
+        "generated": today.isoformat(),
+        "next_swap": next_swap_label,
+        "count": len(frames),
+        "frames": frames,
+    }
+    with open(DRAW_DATA, "w") as fh:
+        json.dump(data, fh, indent=2)
+        fh.write("\n")
+
+    if not regenerate_index(frames, month_label, next_swap_label):
+        return 1
+
+    # Same closing steps as the gallery build: restamp the service worker
+    # and rehash the defacement manifest so no gate false-alarms.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import build_gallery
+    import make_manifest
+
+    build_gallery.bump_sw_version()
+    manifest = make_manifest.write_manifest()
+    print(
+        f"Draw rotated: pool {len(pool)} photos, picked {len(frames)} "
+        f"({repeats} repeats from the previous draw); "
+        f"manifest rehashed ({len(manifest['files'])} files)"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

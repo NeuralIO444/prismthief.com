@@ -133,6 +133,63 @@ a { color: var(--text); }
   letter-spacing: 0.04em;
 }
 
+/* Rotating draw — the Work wall on index.html (issue #36). A monthly
+   random draw from the Tumblr archive: square tiles, tight gutters,
+   8 across on desktop, folding to 4 then 3 as the viewport narrows. */
+.draw-section { max-width: 1280px; }
+
+.draw-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.draw-line h2 {
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  margin-bottom: 0;
+  color: var(--text);
+}
+
+.draw-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+
+.draw-grid figure {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--panel);
+}
+
+.draw-grid a { display: block; width: 100%; height: 100%; }
+
+.draw-grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 900px) {
+  .draw-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media (max-width: 520px) {
+  .draw-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
 .about p { max-width: 640px; margin-bottom: 16px; color: #dedede; }
 
 .about-avatar {

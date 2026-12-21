@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """Prism Thief gallery pipeline.
 
-Drop JPGs into photos/ and this script rebuilds the site's gallery:
+Drop JPGs into photos/ and this script rebuilds the site's curated gallery:
   - resizes each photo to at most 1600px wide
   - writes images/<slug>.jpg + images/<slug>.webp + images/<slug>.avif
     (pages offer AVIF first, then WebP, with JPG as the universal fallback)
   - pulls structured EXIF (camera, lens, aperture, shutter, ISO, and a film
     stock only when a tag actually names one) into gallery.json and renders
     it as a quiet caption under each frame
-  - regenerates the gallery block in index.html between the GALLERY markers
+  - regenerates the gallery block in selected.html between the GALLERY markers
   - regenerates the per-photo JSON-LD block between the PHOTODATA markers
   - generates one canonical page per photo under photo/<slug>.html
   - rewrites sitemap.xml (with build dates) and feed.xml (new-photo RSS)
   - removes outputs for photos no longer in photos/
+
+(index.html's rotating Tumblr draw is a separate tool: tools/draw.py.)
 
 Titles live in gallery.json (repo root), keyed by slug, and survive rebuilds.
 Each entry also records its source filename ("src"); a photo publishes under
@@ -40,6 +42,11 @@ PHOTO_PAGES = os.path.join(ROOT, "photo")
 OG_DIR = os.path.join(IMAGES, "og")
 DATA = os.path.join(ROOT, "gallery.json")
 INDEX = os.path.join(ROOT, "index.html")
+# The curated gallery lives on its own page since issue #36; index.html
+# carries the rotating Tumblr draw instead.
+GALLERY_PAGE = os.path.join(ROOT, "selected.html")
+DRAW_DIR = os.path.join(ROOT, "draw")
+DRAW_DATA = os.path.join(ROOT, "draw.json")
 SITE = "https://neuralio444.github.io/prismthief.com"
 PROTECTED = {"after-hours", "avatar"}  # hero + avatar are not gallery photos
 MAXW = 1600
@@ -177,9 +184,10 @@ def _image_entry(p):
 
 
 def write_sitemap(photos):
-    # The gallery URL carries every photo's image entry; each photo page
-    # carries its own. prints/presets have no gallery images.
-    pages = [("", "1.0", photos), ("prints.html", "0.8", []), ("presets.html", "0.7", []), ("los-angeles.html", "0.8", [])]
+    # The gallery URL (selected.html since issue #36) carries every photo's
+    # image entry; each photo page carries its own. prints/presets have no
+    # gallery images.
+    pages = [("", "1.0", []), ("selected.html", "0.9", photos), ("prints.html", "0.8", []), ("presets.html", "0.7", []), ("los-angeles.html", "0.8", [])]
     pages += [(f"photo/{p['slug']}.html", "0.6", [p]) for p in photos]
     blocks = []
     for path, pri, imgs in pages:
@@ -217,7 +225,7 @@ def write_feed(photos):
         items.append(
             "    <item>\n"
             f"      <title>{html.escape(p['title'])}</title>\n"
-            f"      <link>{SITE}/#work</link>\n"
+            f"      <link>{SITE}/selected.html</link>\n"
             f"      <guid isPermaLink=\"false\">prismthief-photo-{p['slug']}</guid>\n"
             f"      <pubDate>{pubdate(p['added'])}</pubDate>\n"
             f"      <description>{html.escape(desc)}</description>\n"
@@ -351,18 +359,17 @@ def photo_page_html(p, prev, nxt):
 <header class="site-head">
   <a class="wordmark" href="../index.html">PRISM THIEF</a>
   <nav>
-    <a href="../index.html#work">Work</a>
-    <a href="../index.html#about">About</a>
+    <a href="../index.html">Work</a>
+    <a href="../selected.html">Selected Works</a>
     <a href="../prints.html">Prints</a>
     <a href="../presets.html">Presets</a>
-    <a href="../los-angeles.html">Los Angeles</a>
-    <a href="../index.html#contact">Contact</a>
+    <a href="../index.html#about">About</a>
   </nav>
 </header>
 
 <main>
   <section class="section photo-page">
-    <p class="back-link"><a href="../index.html#work">← All work</a></p>
+    <p class="back-link"><a href="../selected.html">← Selected Works</a></p>
     <figure class="photo-full">
       <picture><source srcset="../images/{slug}.avif" type="image/avif"><source srcset="../images/{slug}.webp" type="image/webp"><img src="../images/{slug}.jpg" width="{p['w']}" height="{p['h']}" alt="{html.escape(p['alt'], quote=True)}"></picture>
       <figcaption>
@@ -493,17 +500,22 @@ def bump_sw_version():
     serves, so any rebuild (new/replaced photo, page change) retires the
     old cache instead of serving stale photos indefinitely."""
     h = hashlib.sha256()
-    for path in (INDEX, DATA,
+    for path in (INDEX, GALLERY_PAGE, DATA, DRAW_DATA,
                  os.path.join(ROOT, "sitemap.xml"),
                  os.path.join(ROOT, "feed.xml")):
+        if not os.path.exists(path):
+            continue
         with open(path, "rb") as fh:
             h.update(fh.read())
-    for dirpath, _dirs, names in os.walk(IMAGES):
-        for name in sorted(names):
-            path = os.path.join(dirpath, name)
-            h.update(os.path.relpath(path, ROOT).encode())
-            with open(path, "rb") as fh:
-                h.update(fh.read())
+    for base in (IMAGES, DRAW_DIR):
+        if not os.path.isdir(base):
+            continue
+        for dirpath, _dirs, names in os.walk(base):
+            for name in sorted(names):
+                path = os.path.join(dirpath, name)
+                h.update(os.path.relpath(path, ROOT).encode())
+                with open(path, "rb") as fh:
+                    h.update(fh.read())
     version = "prismthief-" + h.hexdigest()[:10]
     sw_path = os.path.join(ROOT, "sw.js")
     src = open(sw_path).read()
@@ -627,8 +639,8 @@ def main():
         if ext.lower() in (".jpg", ".webp", ".avif") and stem not in live_slugs | PROTECTED:
             os.remove(os.path.join(IMAGES, f))
 
-    # Regenerate the gallery + photo-data blocks in index.html.
-    page = open(INDEX).read()
+    # Regenerate the gallery + photo-data blocks in selected.html.
+    page = open(GALLERY_PAGE).read()
     block = "<!-- GALLERY:START -->\n" + "\n".join(figures) + "\n      <!-- GALLERY:END -->"
     page, n = re.subn(
         r"<!-- GALLERY:START -->.*?<!-- GALLERY:END -->",
@@ -637,7 +649,7 @@ def main():
         flags=re.S,
     )
     if n != 1:
-        print("ERROR: gallery markers not found in index.html", file=sys.stderr)
+        print("ERROR: gallery markers not found in selected.html", file=sys.stderr)
         return 1
     pd_block = photodata_block(photo_data)
     page, n = re.subn(
@@ -647,8 +659,8 @@ def main():
         flags=re.S,
     )
     if n != 1:
-        print("WARNING: PHOTODATA markers not found in index.html; JSON-LD skipped")
-    open(INDEX, "w").write(page)
+        print("WARNING: PHOTODATA markers not found in selected.html; JSON-LD skipped")
+    open(GALLERY_PAGE, "w").write(page)
 
     write_og_cards(photo_data)
     write_photo_pages(photo_data)

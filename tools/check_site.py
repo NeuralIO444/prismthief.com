@@ -3,8 +3,8 @@
 
 Checks, against the files on disk:
   - every internal link/image/script/style referenced by the HTML pages exists
-  - index.html and prints.html carry title, description, canonical, og:image
-  - the photo-data JSON-LD block is present in index.html
+  - index.html, selected.html and prints.html carry title, description, canonical, og:image
+  - the photo-data JSON-LD block is present in selected.html
   - every image file is within the per-file weight budget
   - sitemap.xml and feed.xml are well-formed XML
   - gallery.json is valid and in sync with photos/ and images/
@@ -22,8 +22,8 @@ from html.parser import HTMLParser
 ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(
     os.path.dirname(os.path.abspath(__file__))
 )
-PAGES = ["index.html", "prints.html", "presets.html", "los-angeles.html", "404.html"]
-META_PAGES = ["index.html", "prints.html", "presets.html", "los-angeles.html"]
+PAGES = ["index.html", "selected.html", "prints.html", "presets.html", "los-angeles.html", "404.html"]
+META_PAGES = ["index.html", "selected.html", "prints.html", "presets.html", "los-angeles.html"]
 IMAGE_BUDGET = 500_000  # bytes per image file
 failures = []
 
@@ -80,9 +80,9 @@ def check_meta():
             local = "images/" + m.group(1).split("/images/", 1)[1]
             if not os.path.exists(os.path.join(ROOT, local)):
                 fail(f"{page}: og:image target {local} does not exist")
-    index = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
-    if "PHOTODATA:START" not in index:
-        fail("index.html: photo-data JSON-LD block missing")
+    gallery_page = open(os.path.join(ROOT, "selected.html"), encoding="utf-8").read()
+    if "PHOTODATA:START" not in gallery_page:
+        fail("selected.html: photo-data JSON-LD block missing")
 
 
 def check_images():
@@ -161,9 +161,9 @@ def check_alt_text():
         data = json.load(open(os.path.join(ROOT, "gallery.json")))
     except Exception:
         return  # check_gallery_sync already reports invalid JSON
-    index = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    gallery_page = open(os.path.join(ROOT, "selected.html"), encoding="utf-8").read()
     gallery_alt = {}
-    for m in re.finditer(r"<figure.*?</figure>", index, re.S):
+    for m in re.finditer(r"<figure.*?</figure>", gallery_page, re.S):
         sm = re.search(r"images/([a-z0-9-]+)\.jpg", m.group(0))
         am = re.search(r'<img[^>]*\balt="([^"]*)"', m.group(0))
         if sm:
@@ -172,7 +172,7 @@ def check_alt_text():
         slug = p["slug"]
         alt = gallery_alt.get(slug)
         if not alt:
-            fail(f"gallery: {slug} image has no alt text in index.html")
+            fail(f"gallery: {slug} image has no alt text in selected.html")
             continue
         if alt == p["title"] and (p.get("place") or p.get("exif")):
             fail(f"gallery: {slug} alt text ignores its place/EXIF (run the pipeline)")
@@ -192,9 +192,9 @@ def check_exif_sync():
         data = json.load(open(os.path.join(ROOT, "gallery.json")))
     except Exception:
         return  # check_gallery_sync already reports invalid JSON
-    index = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    gallery_page = open(os.path.join(ROOT, "selected.html"), encoding="utf-8").read()
     figures = {}
-    for m in re.finditer(r"<figure.*?</figure>", index, re.S):
+    for m in re.finditer(r"<figure.*?</figure>", gallery_page, re.S):
         sm = re.search(r"images/([a-z0-9-]+)\.jpg", m.group(0))
         if sm:
             figures[sm.group(1)] = m.group(0)
@@ -208,7 +208,7 @@ def check_exif_sync():
             if not isinstance(exif, dict) or not exif or not set(exif) <= allowed:
                 fail(f"gallery: {p['slug']} EXIF block in gallery.json is malformed")
             if '<small class="exif">' not in fig:
-                fail(f"gallery: {p['slug']} has EXIF in gallery.json but no caption in index.html")
+                fail(f"gallery: {p['slug']} has EXIF in gallery.json but no caption in selected.html")
         elif "<small" in fig:
             fail(f"gallery: {p['slug']} renders a caption but gallery.json has no EXIF for it")
 
@@ -285,7 +285,7 @@ def check_sitemap_images():
             for tag in ("image:loc", "image:title", "image:caption"):
                 if not img.findtext(tag, default="", namespaces=ns):
                     fail(f"sitemap: image entry under {loc} is missing {tag}")
-    gallery_imgs = by_loc.get(site + "/", [])
+    gallery_imgs = by_loc.get(site + "/selected.html", [])
     if len(gallery_imgs) != len(slugs):
         fail(
             f"sitemap: gallery URL carries {len(gallery_imgs)} image entries "

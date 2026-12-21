@@ -28,7 +28,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           # Stage only the paths tools/build_gallery.py generates.
-          git add -- index.html gallery.json sitemap.xml feed.xml sw.js images photo site-manifest.json
+          git add -- index.html selected.html gallery.json sitemap.xml feed.xml sw.js images photo site-manifest.json
           # Refuse to auto-commit if anything outside that set changed.
           unexpected=$(git status --porcelain | awk '{ code = substr($0, 1, 2); if (code == "??" || substr(code, 2, 1) != " ") print }')
           if [ -n "$unexpected" ]; then
