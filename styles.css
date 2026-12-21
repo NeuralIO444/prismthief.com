@@ -50,14 +50,15 @@ a { color: var(--text); }
 
 .site-head nav a:hover { color: var(--text); }
 
-.hero { position: relative; }
+.hero { position: relative; background: #000; }
 
 .hero-img {
   width: 100%;
-  height: min(78vh, 640px);
+  height: 220px;
+  object-position: 50% 68%;
   object-fit: cover;
   display: block;
-  filter: brightness(0.72);
+  opacity: 0.25;
 }
 
 .hero-text {

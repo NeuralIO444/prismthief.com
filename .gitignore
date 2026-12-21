@@ -3,3 +3,4 @@
 # the untracked directory it creates).
 __pycache__/
 *.pyc
+.venv-draw/
