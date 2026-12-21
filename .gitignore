@@ -1,0 +1,5 @@
+# Python bytecode from running the tools (build_gallery.py imports
+# make_manifest; the gallery bot's auto-commit refusal check trips on
+# the untracked directory it creates).
+__pycache__/
+*.pyc
