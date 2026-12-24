@@ -369,7 +369,6 @@ footer {
 
 @media (max-width: 560px) {
   .site-head nav a { margin-left: 12px; font-size: 13px; }
-  .grid { grid-template-columns: 1fr; }
 }
 
 /* Fix pack: visible keyboard focus; picture wrappers behave like the imgs they wrap */
@@ -469,3 +468,21 @@ html {
 
 a { text-underline-offset: 3px; }
 .section-note { text-wrap: pretty; }
+
+/* Mobile header: two clean rows instead of a wrapped pile-up —
+   wordmark + socials on top, nav spread full-width below. The
+   .head-right wrapper dissolves (display: contents) so its children
+   join the header's own flex layout. */
+@media (max-width: 640px) {
+  .site-head { flex-wrap: wrap; row-gap: 10px; padding: 12px 16px; }
+  .wordmark { white-space: nowrap; }
+  .head-right { display: contents; }
+  .site-head .socials { order: 2; margin-left: 0; }
+  .site-head nav {
+    order: 3;
+    flex-basis: 100%;
+    display: flex;
+    justify-content: space-between;
+  }
+  .site-head nav a { margin-left: 0; }
+}
