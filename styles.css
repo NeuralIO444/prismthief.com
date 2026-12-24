@@ -401,3 +401,41 @@ footer {
 .photo-nav { display: flex; justify-content: space-between; gap: 16px; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
 .photo-nav a { color: var(--muted); text-decoration: none; font-size: 14px; }
 .photo-nav a:hover { color: var(--text); }
+
+/* Motion — subtle package (Matt, approved 2026-12-24). CSS only.
+   Page cross-fades via view transitions; grid frames rise 6px as they
+   scroll into view (scroll-driven, where supported); hover lift via a
+   soft shadow (the gallery's image zoom predates this). Reduced-motion
+   systems get none of it. */
+@view-transition { navigation: auto; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.18s; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@supports (animation-timeline: view()) {
+  .grid figure,
+  .draw-grid figure {
+    animation: rise 0.45s ease both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
+.grid figure,
+.draw-grid figure { transition: box-shadow 0.25s ease; }
+.grid figure:hover,
+.draw-grid figure:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55); }
+.draw-grid img { transition: transform 0.35s ease; }
+.draw-grid figure:hover img { transform: scale(1.03); }
+
+@media (prefers-reduced-motion: reduce) {
+  .grid figure,
+  .draw-grid figure { animation: none; }
+  .grid img,
+  .draw-grid img { transition: none; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; }
+}
