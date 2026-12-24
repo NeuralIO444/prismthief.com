@@ -10,11 +10,12 @@ Plain static HTML/CSS/JS, no build step, hosted on GitHub Pages.
 - `images/` — JPG masters + WebP versions (the page serves WebP where supported)
 - `404.html`, `robots.txt`, `sitemap.xml` — the usual plumbing
 
-The prismthief.com domain stays on Tumblr — that is the front door, and it
-does not move. This repo is the gallery: it is served from GitHub Pages at
-the project URL (https://neuralio444.github.io/prismthief.com/), which is
-its canonical home. There is deliberately no `CNAME` file — do not add one
-or point the domain's DNS at GitHub Pages.
+Since 2026-12-24 (Matt's ruling, reversing the 2026-12-12 decision), the
+prismthief.com domain belongs to this gallery: it is served from GitHub
+Pages at https://www.prismthief.com/, its canonical home for now, via the
+`CNAME` file in this repo (the root follows after the registrar transfer —
+Tumblr locks root A records). The Tumblr blog lives at
+prismthief.tumblr.com.
 
 ## Adding photos (the pipeline)
 

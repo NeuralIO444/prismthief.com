@@ -232,7 +232,7 @@ def check_photo_pages():
         if '"@type": "ImageObject"' not in text:
             fail(f"photo/{slug}.html: ImageObject JSON-LD missing")
         og = (
-            "https://neuralio444.github.io/prismthief.com"
+            "https://www.prismthief.com"
             f"/images/og/{slug}.jpg"
         )
         if f'property="og:image" content="{og}"' not in text:
@@ -267,7 +267,7 @@ def check_sitemap_images():
     except Exception:
         return  # check_gallery_sync already reports invalid JSON
     slugs = [p["slug"] for p in data.get("photos", [])]
-    site = "https://neuralio444.github.io/prismthief.com"
+    site = "https://www.prismthief.com"
     ns = {
         "sm": "http://www.sitemaps.org/schemas/sitemap/0.9",
         "image": "http://www.google.com/schemas/sitemap-image/1.1",

@@ -21,8 +21,8 @@ All of it serves the same three outcomes as the site itself: print sales, photow
 
 ## 2. Current state (verified in the 2026-12-19 audit)
 
-- The gallery is a static GitHub Pages site at **neuralio444.github.io/prismthief.com**.
-- **prismthief.com** serves the separate Tumblr site — the front door. Standing decision (Matt, 2026-12-12, reaffirmed in SPEC.md): **the domain does not move, and no subdomain is added.** SEO consequence, stated plainly: the gallery builds its search authority on a github.io address rather than on prismthief.com. That trade-off is accepted. The custom-domain option is preserved as a parked decision issue — it is not built, and it is not re-litigated here.
+- The gallery is a static GitHub Pages site at **https://www.prismthief.com** (custom domain since 2026-12-24; before that, the github.io project URL).
+- **prismthief.tumblr.com** serves the Tumblr blog. Decision history: on 2026-12-12 Matt ruled the domain stays on Tumblr and the gallery keeps the github.io address, accepting that the gallery would build its search authority on a github.io address; on 2026-12-24 he reversed it — the domain moved to the gallery, consolidating its search authority onto prismthief.com, and the blog reverted to its tumblr.com address. The parked decision issue was closed by that ruling.
 - Existing assets already in the tree:
   - `sitemap.xml` and `robots.txt`
   - RSS feed
@@ -70,7 +70,7 @@ When the Scope B walks page lands, each walk carries schema.org `Event` markup (
 Verify the Pages site in Google Search Console and Bing Webmaster Tools; submit `sitemap.xml` and the image sitemap to both. Verification needs Matt's Google sign-in (his step); Ember stages everything else. A monthly review of impressions/clicks per photo page is the standing measurement ritual (§3.4).
 
 ### 4.9 Consistent cross-linking
-Tumblr (front door), Substack, Instagram, and the gallery link to each other consistently, under one name — Prism Thief. Same handle, same name, same one-line description everywhere, so the separate surfaces resolve to one entity for search engines and for people.
+Tumblr, Substack, Instagram, and the gallery link to each other consistently, under one name — Prism Thief. Same handle, same name, same one-line description everywhere, so the separate surfaces resolve to one entity for search engines and for people.
 
 ---
 
@@ -89,7 +89,7 @@ Each workstream is filed as its own issue on this repo, in spec form (what / why
 | Share cards | "Per-photo share cards: pipeline-generated OG images" |
 | Event data | "Event structured data for photowalks" |
 | Consoles | "Search Console + Bing Webmaster: verify the site and submit the sitemap" |
-| Domain decision (parked) | "DECISION (parked): custom domain for the gallery" |
+| Domain decision | "DECISION (parked): custom domain for the gallery" — decided and built 2026-12-24 |
 
 Dependencies: filenames/alt builds on issue #10 (EXIF captions); field-notes canonical depends on the Scope B field-notes build; event data depends on the Scope B walks page.
 
@@ -99,5 +99,5 @@ Dependencies: filenames/alt builds on issue #10 (EXIF captions); field-notes can
 
 - Paid ads or paid placement of any kind.
 - Buying backlinks, link schemes, or directory spam.
-- Moving the prismthief.com domain, or adding a subdomain (standing decision — see §2 and the parked decision issue).
+- Moving the prismthief.com domain off the gallery, or adding a subdomain (decided 2026-12-24 — see §2).
 - Keyword research tooling and rank-tracking subscriptions. Search Console data is the measurement source.

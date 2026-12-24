@@ -19,7 +19,7 @@ import sys
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_BASE = "https://neuralio444.github.io/prismthief.com/"
+DEFAULT_BASE = "https://www.prismthief.com/"
 
 
 def fetch(url):
