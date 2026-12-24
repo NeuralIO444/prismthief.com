@@ -101,14 +101,14 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prismthief.com/merch.html</loc>
-    <lastmod>2026-12-24</lastmod>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://www.prismthief.com/about.html</loc>
     <lastmod>2026-12-24</lastmod>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.prismthief.com/merch.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://www.prismthief.com/photo/concrete-geometry.html</loc>
