@@ -198,6 +198,14 @@ a { color: var(--text); }
   .draw-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
+.about-cols { display: grid; grid-template-columns: 1.1fr 1.1fr 0.8fr; gap: 36px; align-items: start; margin-top: 10px; }
+.col-label { font-size: 11px; letter-spacing: 0.22em; color: var(--muted); font-weight: 600; margin: 0 0 12px; }
+.about-cols blockquote { margin: 0; }
+.facts { margin-top: 16px; }
+.facts p { font-size: 13.5px; line-height: 1.5; margin-bottom: 10px; color: #dedede; }
+.fact-k { display: block; font-size: 10.5px; letter-spacing: 0.18em; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+@media (max-width: 860px) { .about-cols { grid-template-columns: 1fr; gap: 26px; } }
+
 .about p { max-width: 640px; margin-bottom: 16px; color: #dedede; }
 
 .about-avatar {

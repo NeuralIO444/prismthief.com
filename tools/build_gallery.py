@@ -187,7 +187,7 @@ def write_sitemap(photos):
     # The gallery URL (selected.html since issue #36) carries every photo's
     # image entry; each photo page carries its own. prints/presets have no
     # gallery images.
-    pages = [("", "1.0", []), ("selected.html", "0.9", photos), ("prints.html", "0.8", []), ("presets.html", "0.7", []), ("los-angeles.html", "0.8", []), ("exhibitions.html", "0.7", []), ("merch.html", "0.5", [])]
+    pages = [("", "1.0", []), ("selected.html", "0.9", photos), ("prints.html", "0.8", []), ("presets.html", "0.7", []), ("los-angeles.html", "0.8", []), ("exhibitions.html", "0.7", []), ("about.html", "0.7", []), ("merch.html", "0.5", [])]
     pages += [(f"photo/{p['slug']}.html", "0.6", [p]) for p in photos]
     blocks = []
     for path, pri, imgs in pages:
@@ -365,7 +365,7 @@ def photo_page_html(p, prev, nxt):
     <a href="../exhibitions.html">Exhibitions</a>
     <a href="../prints.html">Prints</a>
     <a href="../presets.html">Presets</a>
-    <a href="../index.html#about">About</a>
+    <a href="../about.html">About</a>
   </nav>
   <div class="socials">
     <a href="../merch.html" aria-label="Merch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1.4"/><circle cx="19" cy="21" r="1.4"/><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L21.5 7H6"/></svg></a>
