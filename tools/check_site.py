@@ -179,7 +179,8 @@ def check_alt_text():
         page_path = os.path.join(ROOT, "photo", slug + ".html")
         if os.path.exists(page_path):
             text = open(page_path, encoding="utf-8").read()
-            pm = re.search(r'<img[^>]*\balt="([^"]*)"', text)
+            fig = re.search(r'<figure class="photo-full">.*?</figure>', text, re.S)
+            pm = re.search(r'<img[^>]*\balt="([^"]*)"', fig.group(0)) if fig else None
             if not pm or pm.group(1) != alt:
                 fail(f"photo/{slug}.html: alt text missing or differs from the gallery")
 
