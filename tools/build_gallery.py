@@ -399,6 +399,7 @@ def photo_page_html(p, prev, nxt):
   <p class="footer-sub">Print drops and walk announcements go to the list first — <a href="https://prismthief.substack.com/subscribe" target="_blank" rel="noopener">subscribe on Substack</a>.</p>
 </footer>
 
+<script data-goatcounter="https://prismthief-web.goatcounter.com/count" async src="../count.js"></script>
 </body>
 </html>
 """
