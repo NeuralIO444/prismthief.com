@@ -86,19 +86,6 @@ a { color: var(--text); }
 
 .site-head nav a:hover { color: var(--text); }
 
-.hero { background: #000; }
-
-.hero-text {
-  padding: 46px 22px 34px;
-}
-
-.tagline {
-  font-weight: 400;
-  margin-top: 0;
-  font-size: clamp(15px, 2.4vw, 19px);
-  color: #e6e6e6;
-}
-
 .section {
   max-width: 1080px;
   margin: 0 auto;
