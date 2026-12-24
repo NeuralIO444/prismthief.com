@@ -39,6 +39,42 @@ a { color: var(--text); }
   letter-spacing: 0.22em;
   text-decoration: none;
   font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon { width: 28px; height: 28px; border-radius: 5px; display: block; }
+
+.head-right { display: flex; align-items: center; }
+
+.socials { display: flex; align-items: center; gap: 14px; margin-left: 24px; }
+.socials a { color: var(--muted); line-height: 0; }
+.socials a:hover { color: var(--text); }
+.socials svg { width: 18px; height: 18px; display: block; }
+
+.section.forthcoming {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  padding-bottom: 16px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.forth-label { font-size: 11px; letter-spacing: 0.22em; color: var(--muted); font-weight: 600; }
+.forth-show { font-size: 14px; }
+.forth-link { color: var(--muted); text-decoration: none; font-size: 13px; white-space: nowrap; }
+.forth-link:hover { color: var(--text); }
+
+.shows-group { font-size: 11px; letter-spacing: 0.22em; color: var(--muted); font-weight: 600; margin: 28px 0 2px; }
+
+@media (max-width: 720px) {
+  .socials { margin-left: 14px; gap: 10px; }
+  .socials svg { width: 16px; height: 16px; }
+  .brand-icon { width: 24px; height: 24px; }
 }
 
 .site-head nav a {
