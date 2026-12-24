@@ -175,6 +175,7 @@ def regenerate_index(frames, month_label, next_swap_label):
         "      <h2>Work — a rotating draw from the Tumblr archive</h2>\n"
         f'      <p class="draw-meta">{month_label} draw · {len(frames)} frames · '
         f"Next swap {next_swap_label}</p>\n"
+        '      <button type="button" class="random-btn" id="random-frame">Random frame</button>\n'
         "    </div>\n"
         '    <div class="draw-grid">\n'
         + figures

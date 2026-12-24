@@ -146,6 +146,17 @@ a { color: var(--text); }
    8 across on desktop, folding to 4 then 3 as the viewport narrows. */
 .draw-section { max-width: 1280px; }
 
+.random-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+.random-btn:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
 .draw-line {
   display: flex;
   justify-content: space-between;
