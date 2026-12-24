@@ -25,6 +25,8 @@ Black-first. Images huge. Chrome minimal to the point of absence. The site shoul
 5. **Performance is a design feature.** Image weight is budgeted and enforced (see the audit gate in issue #9). A slow gallery is a broken gallery.
 6. **No social mechanics.** No comments, no likes, no follower counts. Instagram does that. This site presents work.
 
+7. **Design locked (Matt, 2026-12-24).** The layout and presentation are final: masthead with the wink icon and social links, the FORTHCOMING strip, no hero headline and no tagline — the name in the masthead, then straight to the work. Work from here is maintenance only: performance, tuning, security, bug fixes, link fixes. No design or layout changes unless Matt reopens it.
+
 ---
 
 ## 3. Features
