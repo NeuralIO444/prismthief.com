@@ -2,7 +2,7 @@
  "files": {
   ".well-known/security.txt": "6cf112c0ac68b6edde97e53ec16069dcc79555f1374a66dc49911354f38a87b0",
   "404.html": "9a0697cdf60d2eb2800896cc4769691e0fdb09007834b40dc129bd61f07740b3",
-  "about.html": "a9c2da9be623d7cb029eddd3c5077e54dc348f26ba2cda5a8187be52f54a363b",
+  "about.html": "6fa8b2a11c5faa6e0dd864641f0134a3ea7d975cf2ea6ba2d09335408daa21c0",
   "contact.js": "1b04411e3429cf8b7babfdf7f28c15359b0ad5b0b81bed0afcfc7757b375d46e",
   "downloads/PrismThief-Film-Presets.zip": "6fad34cec7a86c0e63b9e2dbf7f4cd90f570eb6784ab3b0f90ff607a60fc4071",
   "draw.json": "df5d833e2413252277a0e26fda4c324b01c6d712c39606192e965afacc6c21c4",
@@ -177,6 +177,7 @@
   "los-angeles.html": "523299ad8cb2d91da02ed0b2df0bb9942856c4dedd7962f9450b39aa43cd1edd",
   "manifest.webmanifest": "f469fc1651b6ca62467d719a52a8857e21c6131edeb330d7e9f9831b7523087b",
   "merch.html": "d715f1db3767ce0ec52c3e70c2c8e225887b7233a3ea59057a848f4b0fb6503f",
+  "now.html": "bf20abc75a205e749908caae4a83028530edaba9b7bb36bc7e07bd62aac73a23",
   "photo/closed-for-the-evening.html": "abcb3bbdbbd7c4dca26195c5d53e90aebb0e0c5f044bffa94354e7d7081f36ff",
   "photo/concrete-geometry.html": "9fdbcb88631d15890c380cdcf7650e0dec293628cce367f5bf42abb01dff1d87",
   "photo/directions.html": "ccee7e97cc2604fe17786d1284ff602c818d72cdc1ba7d1d9de43452752e845a",
@@ -196,9 +197,9 @@
   "robots.txt": "9d25dd7f95741946c0cc01a57ad15d8cd40c24d3454d8ff5f52a1ddb83ab332b",
   "script.js": "b0051b69d5a6e0654b94e445902a28400778daf530b3921f56772af732355064",
   "selected.html": "82fd0fc568041302d7bf510be57678145f9f46971109949557c89185c565d41a",
-  "sitemap.xml": "9be7b9319708f52238868d32c647108ea3b57be21e0c1fd0ba8a461afa9fa9f1",
+  "sitemap.xml": "13c447fbd368e7d27c45c8fc6bb7ba235fefd484f1af132039d7a43f2e13b3db",
   "styles.css": "2563507afd497d383e799bb29bc1ad37c827c63b32eec378f050efccc9ea7986",
-  "sw.js": "7396ad0a3f79194a970521707ed33e52c4059dfc63b7c299da9f06ac53acbe7d"
+  "sw.js": "f212385db1e06d8152ae2b10eb957776f4b20f7ba403f50a91aedf52fe9280c4"
  },
  "version": 1
 }
