@@ -69,6 +69,10 @@ a { color: var(--text); }
 .forth-link { color: var(--muted); text-decoration: none; font-size: 13px; white-space: nowrap; }
 .forth-link:hover { color: var(--text); }
 
+.show-link { color: var(--muted); margin-left: 6px; }
+.show-link:hover { color: var(--text); }
+.show-link svg { width: 14px; height: 14px; vertical-align: -2px; }
+
 .shows-group { font-size: 11px; letter-spacing: 0.22em; color: var(--muted); font-weight: 600; margin: 28px 0 2px; }
 
 @media (max-width: 720px) {

@@ -101,7 +101,7 @@
   "draw/d414ca005f64e4ff-da.avif": "7372092a4730d1faf5369565a97401575068ccfef314e5f97d4e71bfe10e7f64",
   "draw/d414ca005f64e4ff-da.jpg": "f979e891ad44d46d34edc7e4f24be5b81efff29438421ba51bb9231d35603029",
   "draw/d414ca005f64e4ff-da.webp": "dec29dc61c38fc40d1e9a9ae1ea6b1a84e631a45c8e0f7bc01feaba194af1c31",
-  "exhibitions.html": "e2522395c1b9a485ed16eb216cea075d9d042a9edd4719080694fe90b86544c1",
+  "exhibitions.html": "354c678c0a59e57dfe6f12a31cd1f5971448e5e8f54fbf17010229a065dccf6b",
   "feed.xml": "9154f42b1d2c9307242b7e6be639aa8bda9134d4a90275c31b1581f27e93857f",
   "gallery.json": "37021028407b84dbc8638788aec16db79ecde92da180be9175a093bd3370bd9e",
   "images/after-hours.avif": "bf24663859c95f5f022e06fbba6d1cbdf4275767d8fba401fbe01657b22b23e7",
@@ -172,7 +172,7 @@
   "images/waiting-on-the-arrow.avif": "e700b7be9964c012e1bc4db1f60d9673e88d69a82674cb1c3658d02bd57a4037",
   "images/waiting-on-the-arrow.jpg": "1804038d7be14dbe91e03f33abeb3b89ec5cad9c44fd34f7e9ee4b32ab33145d",
   "images/waiting-on-the-arrow.webp": "cbaf801c7d46a4f951093fe3b92e3f79ab12dde0851719b530591dc7a7e9fe32",
-  "index.html": "e2b953a35f1af3b33635464158807ba0d62cdd6dcf61235ae082696051e76292",
+  "index.html": "dd7c45aa821a448110dec8c1fd87eca22cb5632d2a7d3cca40ad1afae2b61fd9",
   "los-angeles.html": "dfa010d3964dce5fdbddafc3c90e707310eab8541daca6987b519145d7f6f321",
   "manifest.webmanifest": "f469fc1651b6ca62467d719a52a8857e21c6131edeb330d7e9f9831b7523087b",
   "merch.html": "930d817b5892b48f7087264b76ea065802d402d330b2a45df58bd8a830fa5a08",
@@ -196,7 +196,7 @@
   "script.js": "b0051b69d5a6e0654b94e445902a28400778daf530b3921f56772af732355064",
   "selected.html": "c42b24c0a177db10af3d0a58fa873642aec960cf5a66e86618bb5f7ddc85035d",
   "sitemap.xml": "4e65de17ed0e3b82c01b9b0e1601e4a939770e285852c60a3c926ea6f60a8deb",
-  "styles.css": "2b43909eaa83eaff332ec511aa63ebbaf06b8fbb9245adac07bdefc41cd95d4d",
+  "styles.css": "0433f2fdbe08b1ee8a12be351f91a4addf800f72449875484f841cada92ff713",
   "sw.js": "9d659990c5b6b6b972deb5f4b74026e2918b0262c71a54d1894a623e16e1a682"
  },
  "version": 1
