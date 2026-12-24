@@ -107,22 +107,24 @@ a { color: var(--text); }
 .section-note { color: var(--muted); max-width: 560px; margin-bottom: 26px; }
 
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 14px;
+  columns: 5;
+  column-gap: 10px;
 }
+@media (max-width: 900px) { .grid { columns: 3; } }
+@media (max-width: 560px) { .grid { columns: 2; } }
 
 .grid figure {
   background: var(--panel);
   border: 1px solid var(--line);
   overflow: hidden;
   cursor: zoom-in;
+  break-inside: avoid;
+  margin: 0 0 10px;
 }
 
 .grid img {
   width: 100%;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
+  height: auto;
   display: block;
   transition: transform 0.35s ease;
 }
