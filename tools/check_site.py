@@ -8,6 +8,9 @@ Checks, against the files on disk:
   - every image file is within the per-file weight budget
   - sitemap.xml and feed.xml are well-formed XML
   - gallery.json is valid and in sync with photos/ and images/
+  - the shared furniture (CSP, header, footer) is identical on every page
+  - the sitemap and the sw.js precache list cover exactly the pages on disk
+  - every print price printed on the site matches tools/prices.json
 
 Usage: python tools/check_site.py [site_root]   (default: repo root)
 Exit code 0 = pass, 1 = failures printed to stdout.
@@ -396,6 +399,178 @@ def check_no_plaintext_email():
             fail(f"{rel}: plaintext email address in built output ({m.group(0)})")
 
 
+# The canonical Content-Security-Policy for every content page (root and
+# photo pages). 404.html deliberately carries a stricter one (it is a
+# standalone page with inline styles and no scripts). Pinned here so a
+# one-page edit cannot silently fork the site's security policy.
+CANONICAL_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://prismthief-web.goatcounter.com; font-src 'self'; connect-src 'self' https://prismthief-web.goatcounter.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+CANONICAL_CSP_404 = "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+
+
+def _root_pages():
+    return sorted(
+        f for f in os.listdir(ROOT)
+        if f.endswith(".html") and os.path.isfile(os.path.join(ROOT, f))
+    )
+
+
+def _photo_pages():
+    photo_dir = os.path.join(ROOT, "photo")
+    if not os.path.isdir(photo_dir):
+        return []
+    return [
+        f"photo/{f}" for f in sorted(os.listdir(photo_dir))
+        if f.endswith(".html")
+    ]
+
+
+def _extract_block(text, pattern):
+    m = re.search(pattern, text, re.S)
+    return m.group(0) if m else None
+
+
+def check_shared_blocks():
+    """Shared-furniture pinning: the header, footer, and CSP are
+    copy-pasted into every root page and stamped into every photo page
+    by the build_gallery template — 24 served copies of each. Nothing
+    used to keep the copies in agreement; this check does. The canonical
+    header/footer are the copies in about.html; photo pages are compared
+    after stripping their ../ path prefixes, and index.html's two
+    sanctioned anchor variants (wordmark -> #top, Work -> #work) are
+    mapped back to the canonical links before comparing."""
+    pages = [(p, False) for p in _root_pages() if p != "404.html"]
+    pages += [(p, True) for p in _photo_pages()]
+    for page, _is_photo in pages:
+        text = open(os.path.join(ROOT, page), encoding="utf-8").read()
+        m = re.search(
+            r'http-equiv="Content-Security-Policy" content="([^"]+)"', text
+        )
+        if not m:
+            fail(f"{page}: Content-Security-Policy meta missing")
+        elif m.group(1) != CANONICAL_CSP:
+            fail(f"{page}: CSP differs from the canonical policy — a CSP "
+                 "change must land on every page and the photo template "
+                 "together")
+    text404 = open(os.path.join(ROOT, "404.html"), encoding="utf-8").read()
+    m = re.search(
+        r'http-equiv="Content-Security-Policy" content="([^"]+)"', text404
+    )
+    if not m or m.group(1) != CANONICAL_CSP_404:
+        fail("404.html: CSP differs from its pinned stricter policy")
+    ref = open(os.path.join(ROOT, "about.html"), encoding="utf-8").read()
+    canon_header = _extract_block(ref, r'<header class="site-head">.*?</header>')
+    canon_footer = _extract_block(ref, r"<footer>.*?</footer>")
+    for page, is_photo in pages:
+        text = open(os.path.join(ROOT, page), encoding="utf-8").read()
+        header = _extract_block(text, r'<header class="site-head">.*?</header>')
+        if header is None:
+            fail(f"{page}: site header block missing")
+        else:
+            if is_photo:
+                header = header.replace('href="../', 'href="')
+                header = header.replace('src="../', 'src="')
+            if page == "index.html":
+                header = header.replace('href="#top"', 'href="index.html"')
+                header = header.replace('href="#work"', 'href="index.html"')
+            if header != canon_header:
+                fail(f"{page}: header block differs from the canonical "
+                     "copy in about.html")
+        footer = _extract_block(text, r"<footer>.*?</footer>")
+        if footer != canon_footer:
+            fail(f"{page}: footer block differs from the canonical "
+                 "copy in about.html")
+
+
+def check_page_registry():
+    """The sitemap and the sw.js CORE precache list must each cover
+    exactly the root content pages on disk (every root *.html except
+    404.html). build_gallery.py derives both from its PAGES registry;
+    this check catches a registry — or a hand edit — that forgot a page
+    (the now.html/press.html sitemap omission)."""
+    expected = {p for p in _root_pages() if p != "404.html"}
+    sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
+    m = re.search(r"const CORE = \[(.*?)\];", sw, re.S)
+    if not m:
+        fail("sw.js: CORE precache list not found")
+    else:
+        core = set(re.findall(r"'([^']+)'", m.group(1)))
+        core_pages = {e for e in core if e.endswith(".html")}
+        if core_pages != expected:
+            fail(f"sw.js: CORE pages {sorted(core_pages)} != root pages "
+                 f"on disk {sorted(expected)}")
+        if "./" not in core:
+            fail("sw.js: CORE precache list is missing './'")
+    try:
+        sitemap = ET.parse(os.path.join(ROOT, "sitemap.xml")).getroot()
+    except Exception:
+        return  # check_xml already reports malformed XML
+    ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    site = "https://www.prismthief.com"
+    got = set()
+    for loc in sitemap.findall(".//sm:loc", ns):
+        url = loc.text or ""
+        if url == site + "/":
+            got.add("index.html")
+        elif (url.startswith(site + "/") and url.endswith(".html")
+              and "/photo/" not in url):
+            got.add(url[len(site) + 1:])
+    if got != expected:
+        fail(f"sitemap.xml: root pages {sorted(got)} != root pages on "
+             f"disk {sorted(expected)}")
+
+
+def check_prices():
+    """Print prices are single-sourced in tools/prices.json. Every price
+    mention in prints.html, los-angeles.html, and tools/build_gallery.py
+    must be a canonical price, and the size->price pairings the pages
+    print (the prints table, the JSON-LD offers, the LA page's
+    priceRange and prose sentence) must be the canonical ones — so the
+    site can never disagree with itself about a price in public."""
+    table_path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "prices.json"
+    )
+    try:
+        table = json.load(open(table_path, encoding="utf-8"))["sizes"]
+    except Exception as e:
+        fail(f"tools/prices.json: canonical price table unreadable ({e})")
+        return
+    prices = [entry["price"] for entry in table]
+    allowed = set(prices)
+    texts = {}
+    for rel in ("prints.html", "los-angeles.html",
+                os.path.join("tools", "build_gallery.py")):
+        texts[rel] = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+    for rel, text in texts.items():
+        for m in re.finditer(r"\$(\d+)", text):
+            if int(m.group(1)) not in allowed:
+                fail(f"{rel}: price mention ${m.group(1)} is not in the "
+                     "canonical table (tools/prices.json)")
+    prints = texts["prints.html"]
+    offers = sorted(
+        int(v) for v in re.findall(r'"price":\s*(\d+)', prints)
+    )
+    if offers != sorted(prices):
+        fail(f"prints.html: JSON-LD offer prices {offers} != canonical "
+             f"table {sorted(prices)}")
+    for entry in table:
+        row = re.search(
+            r"<td>" + re.escape(entry["size"]) + r"</td>.*?"
+            r'<td class="price">\$' + str(entry["price"]) + r"</td>",
+            prints, re.S,
+        )
+        if not row:
+            fail(f"prints.html: price table row for {entry['size']} at "
+                 f"${entry['price']} missing or changed")
+    la = texts["los-angeles.html"]
+    if f'"priceRange": "${min(prices)} - ${max(prices)}"' not in la:
+        fail("los-angeles.html: JSON-LD priceRange does not match the "
+             "canonical table (tools/prices.json)")
+    for entry in table:
+        if f"{entry['size']} — ${entry['price']}" not in la:
+            fail(f"los-angeles.html: prose price for {entry['size']} at "
+                 f"${entry['price']} missing or changed")
+
+
 def check_manifest_sync():
     """Defacement watch (issue #26): site-manifest.json must equal a
     fresh hash of the served tree. build_gallery.py regenerates it on
@@ -426,6 +601,9 @@ def main():
     check_alt_text()
     check_sitemap_images()
     check_security()
+    check_shared_blocks()
+    check_page_registry()
+    check_prices()
     check_no_plaintext_email()
     check_manifest_sync()
     if failures:
