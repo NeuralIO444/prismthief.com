@@ -579,6 +579,30 @@ def bump_sw_version():
         print(f"sw.js VERSION stamped: {version}")
 
 
+def grid_figure(entry, width, height, alt, small):
+    """One Selected Works grid figure. The lightbox data attributes
+    (issue #52) carry the photo's slug, title and — when the hand-written
+    fields exist in gallery.json — its date and place, so script.js can
+    open the in-site viewer; the caption title still links to the
+    photo's own page for anyone who lands there directly."""
+    slug = entry["slug"]
+    title = html.escape(entry["title"])
+    attrs = (
+        f' data-key="{html.escape(slug, quote=True)}"'
+        f' data-name="{html.escape(entry["title"], quote=True)}"'
+    )
+    if entry.get("date"):
+        attrs += f' data-date="{html.escape(entry["date"], quote=True)}"'
+    if entry.get("place"):
+        attrs += f' data-place="{html.escape(entry["place"], quote=True)}"'
+    attrs += f' data-link="photo/{slug}.html" data-link-label="View photo page"'
+    return (
+        f'      <figure tabindex="0" role="button" aria-label="View {title} full screen"{attrs}><picture><source srcset="images/{slug}.avif" type="image/avif"><source srcset="images/{slug}.webp" type="image/webp">'
+        f'<img src="images/{slug}.jpg" width="{width}" height="{height}" loading="lazy" alt="{html.escape(alt, quote=True)}"></picture>'
+        f'<figcaption><a class="photo-link" href="photo/{slug}.html">{title}</a>{small}</figcaption></figure>'
+    )
+
+
 def main():
     os.makedirs(IMAGES, exist_ok=True)
     data = {"photos": []}
@@ -611,7 +635,7 @@ def main():
             "src": src,
         }
         # Hand-written fields survive rebuilds; the pipeline owns the rest.
-        for key in ("place", "story"):
+        for key in ("place", "story", "date"):
             if p.get(key):
                 entry[key] = p[key]
         ordered.append(entry)
@@ -672,12 +696,7 @@ def main():
             }
         )
         small = f'<small class="exif">{html.escape(line)}</small>' if line else ""
-        title = html.escape(entry["title"])
-        figures.append(
-            f'      <figure tabindex="0" role="button" aria-label="View {title} full screen"><picture><source srcset="images/{slug}.avif" type="image/avif"><source srcset="images/{slug}.webp" type="image/webp">'
-            f'<img src="images/{slug}.jpg" width="{img.width}" height="{img.height}" loading="lazy" alt="{html.escape(alt, quote=True)}"></picture>'
-            f'<figcaption><a class="photo-link" href="photo/{slug}.html">{title}</a>{small}</figcaption></figure>'
-        )
+        figures.append(grid_figure(entry, img.width, img.height, alt, small))
 
     # Remove outputs for photos that left the drop folder.
     for f in os.listdir(IMAGES):
