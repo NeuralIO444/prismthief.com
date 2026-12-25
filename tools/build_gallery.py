@@ -52,6 +52,28 @@ PROTECTED = {"after-hours", "avatar"}  # hero + avatar are not gallery photos
 MAXW = 1600
 TODAY = datetime.date.today().isoformat()
 
+# Canonical registry of the hand-written root pages: (filename, sitemap
+# priority), in the order they appear in sw.js's CORE precache list.
+# write_sitemap() and bump_sw_version() both derive from this list, so
+# the sitemap and the service worker can never drift apart again — they
+# did once: now.html and press.html shipped precached in CORE but
+# missing from the sitemap. Adding a page = adding one line here;
+# check_site.py verifies this list against the root *.html files on disk.
+PAGES = [
+    ("index.html", "1.0"),
+    ("selected.html", "0.9"),
+    ("prints.html", "0.8"),
+    ("presets.html", "0.7"),
+    ("los-angeles.html", "0.8"),
+    ("exhibitions.html", "0.7"),
+    ("merch.html", "0.5"),
+    ("about.html", "0.7"),
+    ("now.html", "0.5"),
+    ("press.html", "0.5"),
+]
+# Non-page files in the sw.js CORE precache list, after the pages.
+CORE_ASSETS = ["styles.css", "script.js", "contact.js", "manifest.webmanifest"]
+
 
 def slugify(name):
     base = os.path.splitext(os.path.basename(name))[0].lower()
@@ -184,10 +206,15 @@ def _image_entry(p):
 
 
 def write_sitemap(photos):
-    # The gallery URL (selected.html since issue #36) carries every photo's
-    # image entry; each photo page carries its own. prints/presets have no
-    # gallery images.
-    pages = [("", "1.0", []), ("selected.html", "0.9", photos), ("prints.html", "0.8", []), ("presets.html", "0.7", []), ("los-angeles.html", "0.8", []), ("exhibitions.html", "0.7", []), ("about.html", "0.7", []), ("merch.html", "0.5", [])]
+    # Static pages come from the PAGES registry (shared with the sw.js
+    # CORE list in bump_sw_version). The gallery URL (selected.html since
+    # issue #36) carries every photo's image entry; each photo page
+    # carries its own. prints/presets have no gallery images.
+    pages = [
+        ("" if name == "index.html" else name, pri,
+         photos if name == "selected.html" else [])
+        for name, pri in PAGES
+    ]
     pages += [(f"photo/{p['slug']}.html", "0.6", [p]) for p in photos]
     blocks = []
     for path, pri, imgs in pages:
@@ -538,6 +565,14 @@ def bump_sw_version():
     )
     if n != 1:
         print("WARNING: VERSION line not found in sw.js; cache stamp skipped")
+        return
+    # The CORE precache list derives from the same PAGES registry as the
+    # sitemap, so a new page precaches itself on the next build.
+    core = ["./"] + [name for name, _pri in PAGES] + CORE_ASSETS
+    core_line = "const CORE = [" + ", ".join(f"'{p}'" for p in core) + "];"
+    new, n = re.subn(r"const CORE = \[.*\];", core_line, new, count=1)
+    if n != 1:
+        print("WARNING: CORE line not found in sw.js; precache list skipped")
         return
     if new != src:
         open(sw_path, "w").write(new)
