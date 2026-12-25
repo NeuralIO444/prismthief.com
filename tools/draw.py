@@ -14,6 +14,12 @@ archive. This tool performs one rotation:
     treatment (JPG + WebP + AVIF at the pipeline's quality settings,
     resized to at most MAXW px wide — tiles never display wider)
   - records the draw in draw.json (the previous-draw memory lives there)
+  - records the batch in the SQLite ledger (tools/draw_ledger.sqlite,
+    issue #52) and excludes every photo the ledger already holds, so
+    no photo repeats across months while the pool allows it
+  - emits lightbox data attributes on each figure (issue #52), parsed
+    from the frame's own caption text, so script.js can open the
+    in-site viewer instead of sending visitors to Tumblr
   - gives each frame alt text derived from its source post's own
     caption/title (issue #44); a post with neither keeps the generic
     fallback line for that frame only
@@ -104,6 +110,56 @@ def clean_alt_text(text, limit=ALT_LIMIT):
         cut = text[:limit].rsplit(" ", 1)[0].rstrip(" ,;:-")
         text = (cut or text[:limit]).strip()
     return text
+
+
+MONTH_NAMES = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+]
+POS_SUFFIX = re.compile(r"\s*\(photo (\d+) of (\d+)\)\s*$")
+SLASH_DATE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
+LONG_DATE = re.compile(r"\b(\d{2})(\d{2})(\d{4})\b")
+SHORT_DATE = re.compile(r"\b(\d{2})(\d{2})(\d{2})\b")
+
+
+def _date_label(month, day, year):
+    if 1 <= month <= 12 and 1 <= day <= 31 and 1990 <= year <= 2100:
+        return f"{MONTH_NAMES[month - 1]} {day}, {year}"
+    return ""
+
+
+def caption_parts(alt):
+    """Split a frame's alt/caption text into (name, date, pos) for the
+    lightbox (issue #52). Everything comes from the caption itself:
+    the "(photo N of M)" suffix the draw adds for photosets, and a date
+    written in the caption as M/D/YYYY, MMDDYYYY or MMDDYY. A caption
+    with no readable date yields an empty date — nothing is inferred
+    from anywhere else. The name is what remains once the date and the
+    suffix are removed, with dangling separators cleaned up."""
+    pos = ""
+    m = POS_SUFFIX.search(alt or "")
+    if m:
+        pos = f"Photo {m.group(1)} of {m.group(2)}"
+        alt = alt[: m.start()]
+    date = ""
+    for rx, short_year in ((SLASH_DATE, False), (LONG_DATE, False), (SHORT_DATE, True)):
+        dm = rx.search(alt)
+        if not dm:
+            continue
+        month, day, year = (int(g) for g in dm.groups())
+        if short_year:
+            year += 2000
+        label = _date_label(month, day, year)
+        if label:
+            date = label
+            alt = alt[: dm.start()] + " " + alt[dm.end():]
+            break
+    name = re.sub(r"\s+", " ", alt).strip()
+    name = re.sub(r"-\s*-", "-", name)
+    name = re.sub(r"\s+", " ", name).strip(" -.").strip()
+    if not name:
+        name = re.sub(r"\s+", " ", (alt or "")).strip()
+    return name, date, pos
 
 
 def feed_pool():
@@ -198,7 +254,29 @@ def figure_html(frame):
             f'<a href="{html.escape(frame["post"], quote=True)}" '
             f'target="_blank" rel="noopener">{pic}</a>'
         )
-    return f"      <figure>{pic}</figure>"
+    # Lightbox data (issue #52): script.js reads these attributes to open
+    # the in-site viewer instead of following the post link. Name, date
+    # and position all parse out of the frame's own caption text.
+    name, date, pos = caption_parts(frame["alt"])
+    attrs = (
+        f' data-key="{html.escape(frame["key"], quote=True)}"'
+        f' data-file="{html.escape(stem, quote=True)}"'
+        f' data-name="{html.escape(name, quote=True)}"'
+    )
+    if date:
+        attrs += f' data-date="{html.escape(date, quote=True)}"'
+    if pos:
+        attrs += f' data-pos="{html.escape(pos, quote=True)}"'
+    if frame.get("post"):
+        attrs += (
+            f' data-link="{html.escape(frame["post"], quote=True)}"'
+            f' data-link-label="View on Tumblr"'
+        )
+    label = html.escape(name, quote=True)
+    return (
+        f'      <figure tabindex="0" role="button" '
+        f'aria-label="View {label} full screen"{attrs}>{pic}</figure>'
+    )
 
 
 def regenerate_index(frames, month_label, next_swap_label):
@@ -249,7 +327,16 @@ def main(argv):
     if not pool:
         print("ERROR: no photos found in the RSS feed", file=sys.stderr)
         return 1
-    prev = previous_keys()
+    # Exclusion set (issue #52): every photo the draw has ever shown,
+    # per the SQLite ledger, plus the previous draw from draw.json (the
+    # ledger is seeded from it, but the union keeps a missing or fresh
+    # ledger from ever repeating last month). pick() still backfills
+    # from the excluded set when the fresh pool runs short.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import draw_ledger
+
+    ledger = draw_ledger.connect()
+    prev = previous_keys() | draw_ledger.shown_keys(ledger)
     chosen, repeats = pick(pool, count, prev, rng)
     if len(chosen) < count:
         print(f"WARNING: pool has only {len(pool)} photos; drawing all of them")
@@ -304,6 +391,8 @@ def main(argv):
     with open(DRAW_DATA, "w") as fh:
         json.dump(data, fh, indent=2)
         fh.write("\n")
+
+    draw_ledger.record_shown(ledger, frames, month_label)
 
     if not regenerate_index(frames, month_label, next_swap_label):
         return 1
