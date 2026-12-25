@@ -14,6 +14,9 @@ archive. This tool performs one rotation:
     treatment (JPG + WebP + AVIF at the pipeline's quality settings,
     resized to at most MAXW px wide — tiles never display wider)
   - records the draw in draw.json (the previous-draw memory lives there)
+  - gives each frame alt text derived from its source post's own
+    caption/title (issue #44); a post with neither keeps the generic
+    fallback line for that frame only
   - regenerates the block between the DRAW markers in index.html
   - restamps sw.js and rehashes site-manifest.json, like every build
 
@@ -51,6 +54,7 @@ DRAW_COUNT = 32
 MAXW = 640
 UA = {"User-Agent": "Mozilla/5.0 (prismthief draw tool; +https://prismthief.com)"}
 FALLBACK_ALT = "Prism Thief photograph from the Tumblr archive"
+ALT_LIMIT = 150
 
 
 def fetch(url):
@@ -90,15 +94,38 @@ def file_stem(url):
     return parts[4] if len(parts) >= 7 else re.sub(r"[^a-z0-9-]+", "-", url.lower())
 
 
+def clean_alt_text(text, limit=ALT_LIMIT):
+    """Plain-text alt candidate from a caption or title: URLs removed,
+    whitespace collapsed, trimmed at a word boundary past the limit."""
+    text = html.unescape(text or "")
+    text = re.sub(r"https?://\S+", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) > limit:
+        cut = text[:limit].rsplit(" ", 1)[0].rstrip(" ,;:-")
+        text = (cut or text[:limit]).strip()
+    return text
+
+
 def feed_pool():
     """Unique photos from the RSS feed: {key: {url, post, alt}}.
-    The s1280x1920 variant wins; otherwise the widest srcset entry."""
+    The s1280x1920 variant wins; otherwise the widest srcset entry.
+
+    Alt text (issue #44): the feed's <img> tags carry no alt of their
+    own, so a photo's alt derives from its post — the caption text (the
+    description with markup stripped), else the post title. Photos
+    sharing one post (a photoset) get a "(photo N of M)" suffix so no
+    two frames from the same post share an alt. A post with neither
+    caption nor title leaves the alt empty; main() then falls back to
+    FALLBACK_ALT for that frame only."""
     raw = fetch(FEED_URL)
     root = ET.fromstring(raw)
     pool = {}
     for item in root.iter("item"):
         post = (item.findtext("link") or "").strip()
         desc = item.findtext("description") or ""
+        caption = clean_alt_text(re.sub(r"<[^>]+>", " ", desc))
+        title = clean_alt_text(item.findtext("title") or "")
+        found = []
         for tag in re.findall(r"<img\b[^>]*>", desc):
             sm = re.search(r'srcset="([^"]+)"', tag)
             if not sm:
@@ -111,10 +138,17 @@ def feed_pool():
                 max(candidates, key=lambda c: c[1])[0],
             )
             am = re.search(r'alt="([^"]*)"', tag)
-            alt = re.sub(r"\s+", " ", html.unescape(am.group(1))).strip() if am else ""
-            key = photo_key(chosen)
-            if key not in pool:
-                pool[key] = {"url": chosen, "post": post, "alt": alt}
+            own = clean_alt_text(am.group(1)) if am else ""
+            found.append((photo_key(chosen), chosen, own))
+        total = len(found)
+        for i, (key, chosen, own) in enumerate(found, 1):
+            if key in pool:
+                continue
+            alt = own or caption or title
+            if alt and not own and total > 1:
+                suffix = f" (photo {i} of {total})"
+                alt = clean_alt_text(alt, ALT_LIMIT - len(suffix)) + suffix
+            pool[key] = {"url": chosen, "post": post, "alt": alt}
     return pool
 
 
