@@ -410,8 +410,8 @@ def photo_page_html(p, prev, nxt):
 </main>
 
 <footer>
-  <p>© 2026 Matt Ciaglia · Prism Thief · Los Angeles, CA · All rights reserved</p>
   <p class="footer-sub">Print drops and walk announcements go to the list first — <a href="https://prismthief.substack.com/subscribe" target="_blank" rel="noopener">subscribe on Substack</a>.</p>
+  <p>© 2026 Matt Ciaglia · Prism Thief · Los Angeles, CA · All rights reserved</p>
 </footer>
 
 <script data-goatcounter="https://prismthief-web.goatcounter.com/count" async src="../count.js"></script>

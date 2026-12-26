@@ -87,8 +87,8 @@ _HEADER = """<header class="site-head">
 
 _FOOTER = """
 <footer>
-  <p>© 2026 Matt Ciaglia · Prism Thief · Los Angeles, CA · All rights reserved</p>
   <p class="footer-sub">Print drops and walk announcements go to the list first — <a href="https://prismthief.substack.com/subscribe" target="_blank" rel="noopener">subscribe on Substack</a>.</p>
+  <p>© 2026 Matt Ciaglia · Prism Thief · Los Angeles, CA · All rights reserved</p>
 </footer>
 
 <script src="contact.js"></script>
