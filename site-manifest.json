@@ -198,9 +198,9 @@
   "robots.txt": "9d25dd7f95741946c0cc01a57ad15d8cd40c24d3454d8ff5f52a1ddb83ab332b",
   "script.js": "32ff97ee75b7216ef64844e8e5a7ffe9e7358a7b2e8e7479ae99dbaa11285f54",
   "selected.html": "eb2531b016a33a44ccf57d07059af02233bab99d646f3cdf7379fe02c85fdfd2",
-  "sitemap.xml": "096b107f9404a20e13bf79bf35df512ce3ab4452efc11513d08e3fe5d5fdb5cd",
+  "sitemap.xml": "24dc05d3982a0ab93a6419cb70c73952071992a7003e2a373c5d1c06a2d11efd",
   "styles.css": "d45313fdf85a88e22cc2c2bf35cca78c3730f8d9b32781d0f222681274dd0a46",
-  "sw.js": "fca2f6b1b19170b88f33bde45123d0d6315eb1d9bc46d8156ec1f076017cacd2"
+  "sw.js": "d2bf9c2fd21d367df5ffbe5bc71fbdd2c17acc4221ed34a5c4e2caea876a0e72"
  },
  "version": 1
 }
