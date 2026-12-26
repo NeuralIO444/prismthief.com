@@ -176,6 +176,91 @@
   var lastFocused = null;
   var waitlistShown = false;
 
+  // Viewer preload (issue #53): once the viewer is open, the previous
+  // and next photos load quietly so stepping feels instant; the window
+  // slides with show(). Nothing preloads from the grids, and a
+  // data-saver or slow connection preloads nothing at all.
+  var preloaded = {};
+
+  function dataLimited() {
+    try {
+      var c = navigator.connection;
+      if (!c) return false;
+      if (c.saveData) return true;
+      return c.effectiveType === 'slow-2g' || c.effectiveType === '2g';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function preloadNeighbors() {
+    if (!currentSet || current < 0 || dataLimited()) return;
+    var n = currentSet.length;
+    [current - 1, current + 1].forEach(function (i) {
+      var j = ((i % n) + n) % n;
+      if (j === current) return;
+      var pic = currentSet[j].querySelector('img');
+      var url = pic ? (pic.currentSrc || pic.src) : '';
+      if (!url || preloaded[url]) return;
+      preloaded[url] = 1;
+      var im = new Image();
+      im.src = url;
+    });
+  }
+
+  // Linger rungs (issue #53): how long a photo holds a visitor, counted
+  // only while the photo is on screen in the open viewer and the page
+  // is visible — a hidden tab or a locked phone pauses the clock.
+  // GoatCounter events fire at 3s, 10s and 30s of accumulated visible
+  // time, at most once per rung per viewing. Nothing is displayed.
+  var LINGER_RUNGS = [3000, 10000, 30000];
+  var lingerTimer = null;
+  var lingerKey = '';
+  var lingerMs = 0;
+  var lingerLast = 0;
+  var lingerFired = {};
+
+  function gcEvent(path) {
+    if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+      try {
+        window.goatcounter.count({ path: path, event: true });
+      } catch (e) { /* analytics never breaks the page */ }
+    }
+  }
+
+  function lingerTick() {
+    var now = Date.now();
+    if (document.visibilityState === 'visible' && lingerKey) {
+      lingerMs += now - lingerLast;
+      for (var i = 0; i < LINGER_RUNGS.length; i++) {
+        var rung = LINGER_RUNGS[i];
+        if (lingerMs >= rung && !lingerFired[rung]) {
+          lingerFired[rung] = 1;
+          gcEvent('/linger/' + lingerKey + '/' + (rung / 1000));
+        }
+      }
+    }
+    lingerLast = now;
+  }
+
+  function lingerBegin(key) {
+    lingerKey = key || '';
+    lingerMs = 0;
+    lingerFired = {};
+    lingerLast = Date.now();
+    if (!lingerTimer) lingerTimer = window.setInterval(lingerTick, 250);
+  }
+
+  function lingerEnd() {
+    if (lingerTimer) {
+      window.clearInterval(lingerTimer);
+      lingerTimer = null;
+    }
+    lingerKey = '';
+    lingerMs = 0;
+    lingerFired = {};
+  }
+
   function figData(fig) {
     var d = fig.dataset || {};
     return {
@@ -217,6 +302,7 @@
     var pic = fig.querySelector('img');
     var d = figData(fig);
     img.src = pic.currentSrc || pic.src;
+    preloaded[img.src] = 1;
     img.alt = pic.alt;
     nameEl.textContent = d.name || pic.alt;
     metaEl.textContent = '';
@@ -238,6 +324,8 @@
     }
     countEl.textContent = (i + 1) + ' / ' + currentSet.length;
     renderStar(d.key);
+    lingerBegin(d.key);
+    preloadNeighbors();
   }
 
   function open(set, i) {
@@ -250,6 +338,7 @@
   }
 
   function close() {
+    lingerEnd();
     box.hidden = true;
     img.src = '';
     document.body.style.overflow = '';
@@ -327,6 +416,40 @@
       show(current + (dx < 0 ? 1 : -1));
     }
   }, { passive: true });
+})();
+
+// New-wall line (issue #53) — homepage only. The draw template stamps
+// the current draw month on the Work header (data-draw-month); a
+// returning visitor whose last-seen month is older sees the one quiet
+// line under the header, once per rotation. A first visit stores the
+// month silently. Storage failures (private mode) leave the line
+// hidden and never break the page.
+(function () {
+  var head = document.querySelector('[data-draw-month]');
+  var line = document.querySelector('.draw-new');
+  if (!head || !line) return;
+  var STORE = 'pt-wall-v1';
+  var current = head.getAttribute('data-draw-month');
+  if (!current) return;
+  function seenMonth() {
+    try {
+      return window.localStorage.getItem(STORE);
+    } catch (e) {
+      return null;
+    }
+  }
+  function markSeen(month) {
+    try {
+      window.localStorage.setItem(STORE, month);
+    } catch (e) { /* session-only memory; nothing to do */ }
+  }
+  var last = seenMonth();
+  if (last === null) {
+    markSeen(current);
+  } else if (last < current) {
+    line.hidden = false;
+    markSeen(current);
+  }
 })();
 
 // Right-click block (issue #52): no save menu on gallery photographs —

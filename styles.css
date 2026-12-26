@@ -183,6 +183,19 @@ a { color: var(--text); }
   color: var(--text);
 }
 
+/* New-wall line (issue #53) — one quiet line under the Work header,
+   in the draw header's own type treatment. Hidden unless script.js
+   shows it to a returning visitor after a rotation. */
+.draw-new {
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+.draw-new[hidden] { display: none; }
+
 .draw-grid {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
