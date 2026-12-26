@@ -279,16 +279,22 @@ def figure_html(frame):
     )
 
 
-def regenerate_index(frames, month_label, next_swap_label):
+def regenerate_index(frames, month_label, next_swap_label, month_key):
     figures = "\n".join(figure_html(f) for f in frames)
+    month_name = month_label.rsplit(" ", 1)[0]
+    # Viewer batch (issue #53): the draw month rides on the header as a
+    # data attribute so script.js can tell a returning visitor the wall
+    # turned over; the new-wall line under the header stays hidden
+    # unless that rule fires for the visitor.
     block = (
         "<!-- DRAW:START -->\n"
-        '    <div class="draw-line">\n'
+        f'    <div class="draw-line" data-draw-month="{month_key}">\n'
         "      <h2>Work — a rotating draw from the Tumblr archive</h2>\n"
         f'      <p class="draw-meta">{month_label} draw · {len(frames)} frames · '
         f"Next swap {next_swap_label}</p>\n"
         '      <button type="button" class="random-btn" id="random-frame">Random frame</button>\n'
         "    </div>\n"
+        f'    <p class="draw-new" hidden>New wall for {month_name}</p>\n'
         '    <div class="draw-grid">\n'
         + figures
         + "\n    </div>\n"
@@ -381,6 +387,7 @@ def main(argv):
     else:
         nxt = datetime.date(today.year, today.month + 1, 1)
     next_swap_label = nxt.strftime("%b ") + "1"
+    month_key = today.strftime("%Y-%m")
     data = {
         "month": month_label,
         "generated": today.isoformat(),
@@ -394,7 +401,7 @@ def main(argv):
 
     draw_ledger.record_shown(ledger, frames, month_label)
 
-    if not regenerate_index(frames, month_label, next_swap_label):
+    if not regenerate_index(frames, month_label, next_swap_label, month_key):
         return 1
 
     # Same closing steps as the gallery build: restamp the service worker
