@@ -10,6 +10,7 @@ Checks, against the files on disk:
   - gallery.json is valid and in sync with photos/ and images/
   - the shared furniture (CSP, header, footer) is identical on every page
   - the sitemap and the sw.js precache list cover exactly the pages on disk
+  - the sw.js VERSION stamp matches the content of the served tree
   - every print price printed on the site matches tools/prices.json
 
 Usage: python tools/check_site.py [site_root]   (default: repo root)
@@ -519,6 +520,24 @@ def check_page_registry():
              f"disk {sorted(expected)}")
 
 
+def check_sw_stamp():
+    """Issue #37: sw.js VERSION must equal the stamp derived from the
+    served tree (tools/make_manifest.py::sw_version), so a hand edit
+    that bypassed the builders cannot drift the stamp silently."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import make_manifest
+
+    files = make_manifest.compute_manifest(ROOT)["files"]
+    expected = make_manifest.sw_version(files)
+    sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
+    m = re.search(r"const VERSION = '([^']*)';", sw)
+    if not m:
+        fail("sw.js: VERSION line not found")
+    elif m.group(1) != expected:
+        fail(f"sw.js: VERSION {m.group(1)} != content stamp {expected} "
+             "(regenerate with python3 tools/make_manifest.py)")
+
+
 def check_prices():
     """Print prices are single-sourced in tools/prices.json. Every price
     mention in selected.html, los-angeles.html, and tools/build_gallery.py
@@ -601,6 +620,7 @@ def main():
     check_security()
     check_shared_blocks()
     check_page_registry()
+    check_sw_stamp()
     check_prices()
     check_no_plaintext_email()
     check_manifest_sync()

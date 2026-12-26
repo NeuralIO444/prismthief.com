@@ -533,27 +533,16 @@ def write_og_cards(photos):
 
 
 def bump_sw_version():
-    """Stamp sw.js VERSION with a hash of everything the service worker
-    serves, so any rebuild (new/replaced photo, page change) retires the
-    old cache instead of serving stale photos indefinitely."""
-    h = hashlib.sha256()
-    for path in (INDEX, GALLERY_PAGE, DATA, DRAW_DATA,
-                 os.path.join(ROOT, "sitemap.xml"),
-                 os.path.join(ROOT, "feed.xml")):
-        if not os.path.exists(path):
-            continue
-        with open(path, "rb") as fh:
-            h.update(fh.read())
-    for base in (IMAGES, DRAW_DIR):
-        if not os.path.isdir(base):
-            continue
-        for dirpath, _dirs, names in os.walk(base):
-            for name in sorted(names):
-                path = os.path.join(dirpath, name)
-                h.update(os.path.relpath(path, ROOT).encode())
-                with open(path, "rb") as fh:
-                    h.update(fh.read())
-    version = "prismthief-" + h.hexdigest()[:10]
+    """Stamp sw.js VERSION from the content of everything the service
+    worker can serve (issue #37): the stamp derives from the manifest
+    hashes via make_manifest.sw_version, so a gallery rebuild, a draw
+    rotation and a bare manifest regeneration all stamp identically,
+    and an edit to any served file — CSS, JS, any page — retires the
+    old cache instead of serving stale files indefinitely."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import make_manifest
+
+    version = make_manifest.sw_version(make_manifest.compute_manifest()["files"])
     sw_path = os.path.join(ROOT, "sw.js")
     src = open(sw_path).read()
     new, n = re.subn(

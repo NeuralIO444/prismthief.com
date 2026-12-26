@@ -1,9 +1,10 @@
 /* Prism Thief service worker — offline cache.
    Pages: network first, cache fallback. Images: cache first (they are
-   content-addressed by name and change rarely). VERSION is stamped
-   automatically by tools/build_gallery.py on every rebuild — a new
-   stamp retires the old cache. */
-const VERSION = 'prismthief-e1f91ce436';
+   content-addressed by name and change rarely). VERSION is a hash of
+   everything the worker can serve (tools/make_manifest.py, issue #37),
+   restamped on every manifest regeneration — a new stamp retires the
+   old cache. */
+const VERSION = 'prismthief-dad0d8bcfb';
 const CORE = ['./', 'index.html', 'selected.html', 'presets.html', 'los-angeles.html', 'exhibitions.html', 'merch.html', 'about.html', 'now.html', 'press.html', 'styles.css', 'script.js', 'contact.js', 'manifest.webmanifest'];
 
 self.addEventListener('install', event => {
