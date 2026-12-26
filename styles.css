@@ -55,20 +55,111 @@ a { color: var(--text); }
 .socials svg { width: 18px; height: 18px; display: block; }
 
 .section.forthcoming {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 18px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   padding-top: 16px;
   padding-bottom: 16px;
-  border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
-.forth-label { font-size: 11px; letter-spacing: 0.22em; color: var(--muted); font-weight: 600; }
-.forth-show { font-size: 14px; }
-.forth-link { color: var(--muted); text-decoration: none; font-size: 13px; white-space: nowrap; }
+.forth-label { font-size: 11px; letter-spacing: 0.22em; color: var(--muted); font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+.forth-show { font-size: 14px; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.forth-link { color: var(--muted); text-decoration: none; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
 .forth-link:hover { color: var(--text); }
+
+@media (max-width: 720px) {
+  .section.forthcoming { gap: 12px; }
+  .forth-show { font-size: 12px; }
+}
+@media (max-width: 480px) {
+  .forth-label { font-size: 10px; }
+  .forth-link { font-size: 11px; }
+}
+/* Phones: label and link take a top row, the center line gets the
+   full width on its own row — still one line, and the strip's height
+   is fixed at this breakpoint so a swap never moves the page. */
+@media (max-width: 640px) {
+  .section.forthcoming {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "label link" "show show";
+    align-items: baseline;
+    row-gap: 6px;
+  }
+  .forth-label { grid-area: label; }
+  .forth-show { grid-area: show; text-align: center; font-size: 10.5px; }
+  .forth-link { grid-area: link; }
+}
+
+/* Forthcoming rotation (issue #58) — shutter blink, vertical gate
+   weave, camera flash. The label and link never move; only the center
+   line changes. The flash glow is a radial feather centered on the
+   strip, deliberately wider and taller than the strip itself and
+   never clipped by it, so it dissolves into the black page with no
+   hard edge. Reduced-motion systems get an instant swap (script.js)
+   and none of these animations. */
+.forth-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120%;
+  max-width: 100vw;
+  height: 340%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.45) 30%, rgba(255, 255, 255, 0.16) 55%, rgba(255, 255, 255, 0) 72%);
+  opacity: 0;
+  pointer-events: none;
+}
+.forth-label, .forth-show, .forth-link { position: relative; z-index: 1; }
+.forth-weave { animation: forth-weave 0.38s linear forwards; }
+@keyframes forth-weave {
+  0% { transform: translateY(8px); }
+  16% { transform: translateY(8px); }
+  32% { transform: translateY(-3px); }
+  46% { transform: translateY(-3px); }
+  60% { transform: translateY(3px); }
+  72% { transform: translateY(3px); }
+  84% { transform: translateY(-1px); }
+  100% { transform: translateY(0px); }
+}
+.forth-flash-glow { animation: forth-flash-glow 0.85s linear forwards; }
+@keyframes forth-flash-glow {
+  0% { opacity: 0; }
+  8.3% { opacity: 0.38; }
+  16.7% { opacity: 0.236; }
+  25% { opacity: 0.16; }
+  33.3% { opacity: 0.103; }
+  41.7% { opacity: 0.065; }
+  50% { opacity: 0.044; }
+  58.3% { opacity: 0.03; }
+  66.7% { opacity: 0.02; }
+  75% { opacity: 0.013; }
+  83.3% { opacity: 0.008; }
+  91.7% { opacity: 0.004; }
+  100% { opacity: 0; }
+}
+.forth-flash-text { animation: forth-flash-text 0.85s linear forwards; }
+@keyframes forth-flash-text {
+  0% { filter: brightness(1); }
+  8.3% { filter: brightness(1.55); }
+  16.7% { filter: brightness(1.34); }
+  25% { filter: brightness(1.23); }
+  33.3% { filter: brightness(1.15); }
+  41.7% { filter: brightness(1.09); }
+  50% { filter: brightness(1.06); }
+  58.3% { filter: brightness(1.04); }
+  66.7% { filter: brightness(1.03); }
+  75% { filter: brightness(1.02); }
+  83.3% { filter: brightness(1.01); }
+  91.7% { filter: brightness(1.005); }
+  100% { filter: brightness(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .forth-weave, .forth-flash-glow, .forth-flash-text { animation: none; }
+}
 
 .show-link { color: var(--muted); margin-left: 6px; }
 .show-link:hover { color: var(--text); }
