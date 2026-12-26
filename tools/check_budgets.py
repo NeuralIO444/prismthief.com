@@ -130,6 +130,11 @@ def audit_page(path):
         fail(f"{rel}: eager image weight {eager // 1024} KB over the "
              f"{EAGER_BUDGET // 1000} KB budget")
     total_budget = TOTAL_BUDGETS.get(rel, TOTAL_BUDGET)
+    if rel.startswith("wall-") and rel.endswith(".html"):
+        # Previous Walls archive pages carry a full monthly draw —
+        # the same wall the homepage carries — so they share its
+        # budget (issue #61).
+        total_budget = TOTAL_BUDGETS["index.html"]
     if total > total_budget:
         fail(f"{rel}: total image weight {total // 1024} KB over the "
              f"{total_budget // 1000} KB budget")

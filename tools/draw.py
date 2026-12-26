@@ -23,6 +23,9 @@ archive. This tool performs one rotation:
   - gives each frame alt text derived from its source post's own
     caption/title (issue #44); a post with neither keeps the generic
     fallback line for that frame only
+  - archives the outgoing month into the Previous Walls archive
+    (tools/walls.py) before the new wall overwrites anything, when
+    the month has actually turned
   - regenerates the block between the DRAW markers in index.html
   - budget-proofs the wall (issue #38): measures the frames' served
     weight the way tools/check_budgets.py counts it and steps frames
@@ -381,13 +384,13 @@ def enforce_draw_budget(frames, allowance, log=print):
     return total
 
 
-def figure_html(frame):
+def figure_html(frame, base="draw"):
     stem = frame["file"]
     alt = html.escape(frame["alt"], quote=True)
     pic = (
-        f'<picture><source srcset="draw/{stem}.avif" type="image/avif">'
-        f'<source srcset="draw/{stem}.webp" type="image/webp">'
-        f'<img src="draw/{stem}.jpg" width="{frame["w"]}" height="{frame["h"]}" '
+        f'<picture><source srcset="{base}/{stem}.avif" type="image/avif">'
+        f'<source srcset="{base}/{stem}.webp" type="image/webp">'
+        f'<img src="{base}/{stem}.jpg" width="{frame["w"]}" height="{frame["h"]}" '
         f'loading="lazy" alt="{alt}"></picture>'
     )
     if frame.get("post"):
@@ -436,6 +439,7 @@ def regenerate_index(frames, month_label, next_swap_label, month_key):
         '      <button type="button" class="random-btn" id="random-frame">Random frame</button>\n'
         "    </div>\n"
         f'    <p class="draw-new" hidden>New wall for {month_name}</p>\n'
+        '    <p class="draw-walls"><a href="walls.html">Previous walls</a></p>\n'
         '    <div class="draw-grid">\n'
         + figures
         + "\n    </div>\n"
@@ -488,6 +492,28 @@ def main(argv):
     if len(chosen) < count:
         print(f"WARNING: pool has only {len(pool)} photos; drawing all of them")
 
+    today = datetime.date.today()
+    month_label = today.strftime("%B %Y")
+    if today.month == 12:
+        nxt = datetime.date(today.year + 1, 1, 1)
+    else:
+        nxt = datetime.date(today.year, today.month + 1, 1)
+    next_swap_label = nxt.strftime("%b ") + "1"
+    month_key = today.strftime("%Y-%m")
+
+    # Previous Walls: archive the outgoing month before anything
+    # overwrites draw/ or draw.json — but only when the month actually
+    # turns; a same-month rerun has nothing outgoing.
+    if os.path.exists(DRAW_DATA):
+        with open(DRAW_DATA) as fh:
+            outgoing = json.load(fh)
+        if outgoing.get("month") and outgoing["month"] != month_label:
+            import walls
+
+            key = walls.archive_wall(ROOT, outgoing, figure_html)
+            print(f"Previous Walls: archived {outgoing['month']} "
+                  f"as wall-{key}.html")
+
     os.makedirs(DRAW_DIR, exist_ok=True)
     frames = []
     used_stems = set()
@@ -531,14 +557,6 @@ def main(argv):
     for f in frames:
         f.pop("_img", None)
 
-    today = datetime.date.today()
-    month_label = today.strftime("%B %Y")
-    if today.month == 12:
-        nxt = datetime.date(today.year + 1, 1, 1)
-    else:
-        nxt = datetime.date(today.year, today.month + 1, 1)
-    next_swap_label = nxt.strftime("%b ") + "1"
-    month_key = today.strftime("%Y-%m")
     data = {
         "month": month_label,
         "generated": today.isoformat(),

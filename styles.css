@@ -287,6 +287,19 @@ a { color: var(--text); }
 }
 .draw-new[hidden] { display: none; }
 
+/* Previous Walls link (issue #61) — the same quiet treatment as the
+   new-wall line, under the Work header on index and at the foot of
+   each archived wall. */
+.draw-walls {
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+.draw-walls a { color: inherit; }
+
 .draw-grid {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
