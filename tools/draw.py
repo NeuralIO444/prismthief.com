@@ -24,6 +24,11 @@ archive. This tool performs one rotation:
     caption/title (issue #44); a post with neither keeps the generic
     fallback line for that frame only
   - regenerates the block between the DRAW markers in index.html
+  - budget-proofs the wall (issue #38): measures the frames' served
+    weight the way tools/check_budgets.py counts it and steps frames
+    down — quality first, then dimensions — until the finished
+    homepage sits at or under 85% of its total image budget, logging
+    every adjustment, so a heavy month can never trip the budget gate
   - restamps sw.js and rehashes site-manifest.json, like every build
 
 The drawn photos are a rotating showcase, not products: they never enter
@@ -58,6 +63,19 @@ DRAW_DATA = os.path.join(ROOT, "draw.json")
 FEED_URL = "https://prismthief.tumblr.com/rss"
 DRAW_COUNT = 32
 MAXW = 640
+# Budget-proofing (issue #38). tools/check_budgets.py gives index.html
+# a total image budget of 2,200,000 bytes (its TOTAL_BUDGETS entry);
+# the draw keeps the finished homepage at or under 85% of that, so a
+# heavy month steps down instead of tripping the gate. The checker
+# counts a <picture> at its first supported variant (AVIF), so the
+# frames are measured — and stepped — on their AVIF weight.
+INDEX_TOTAL_BUDGET = 2_200_000
+BUDGET_TARGET = 0.85
+# (jpg, webp, avif) quality rungs, then width rungs once quality
+# bottoms out. The first rung is the pipeline's standing treatment.
+QUALITY_RUNGS = [(85, 82, 70), (78, 75, 62), (70, 68, 55),
+                 (62, 60, 48), (55, 53, 42)]
+WIDTH_RUNGS = [640, 576, 512, 448, 384]
 UA = {"User-Agent": "Mozilla/5.0 (prismthief draw tool; +https://prismthief.com)"}
 FALLBACK_ALT = "Prism Thief photograph from the Tumblr archive"
 ALT_LIMIT = 150
@@ -240,6 +258,129 @@ def process(url):
     return img
 
 
+def _served_weight(page_path, skip_prefix):
+    """Image weight of one page counted the way tools/check_budgets.py
+    counts it: a <picture> at its first supported variant in the
+    fallback order (AVIF, then WebP, then the <img> JPG), a bare <img>
+    at its own file. References under skip_prefix are left out."""
+    from html.parser import HTMLParser
+
+    class Audit(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.pictures = []
+            self.imgs = []
+            self._pic = None
+
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs)
+            if tag == "picture":
+                self._pic = {"sources": [], "img": None}
+            elif tag == "source" and self._pic is not None:
+                if a.get("srcset"):
+                    self._pic["sources"].append(a["srcset"].strip())
+            elif tag == "img":
+                if self._pic is not None:
+                    self._pic["img"] = a
+                else:
+                    self.imgs.append(a)
+
+        def handle_startendtag(self, tag, attrs):
+            self.handle_starttag(tag, attrs)
+
+        def handle_endtag(self, tag):
+            if tag == "picture" and self._pic is not None:
+                self.pictures.append(self._pic)
+                self._pic = None
+
+    def size_of(ref):
+        target = ref.split("#")[0].split("?")[0]
+        if not target or target.startswith(("http://", "https://", "data:")):
+            return 0
+        if target.startswith(skip_prefix):
+            return 0
+        path = os.path.normpath(os.path.join(ROOT, target))
+        return os.path.getsize(path) if os.path.exists(path) else 0
+
+    audit = Audit()
+    audit.feed(open(page_path, encoding="utf-8").read())
+    total = 0
+    for pic in audit.pictures:
+        chosen = ""
+        for ext in (".avif", ".webp"):
+            for src in pic["sources"]:
+                if src.split("?")[0].endswith(ext):
+                    chosen = src
+                    break
+            if chosen:
+                break
+        if not chosen and pic["img"]:
+            chosen = pic["img"].get("src", "")
+        total += size_of(chosen)
+    for img in audit.imgs:
+        total += size_of(img.get("src", ""))
+    return total
+
+
+def _save_frame(img, stem, rung):
+    """Write one frame's three formats at a quality rung."""
+    jpg_q, webp_q, avif_q = rung
+    img.save(os.path.join(DRAW_DIR, stem + ".jpg"), quality=jpg_q)
+    img.save(os.path.join(DRAW_DIR, stem + ".webp"), "WEBP", quality=webp_q)
+    img.save(os.path.join(DRAW_DIR, stem + ".avif"), "AVIF", quality=avif_q)
+
+
+def _frame_avif_bytes(stem):
+    return os.path.getsize(os.path.join(DRAW_DIR, stem + ".avif"))
+
+
+def enforce_draw_budget(frames, allowance, log=print):
+    """Step frames down until their combined AVIF weight fits the
+    allowance (issue #38). Largest frame first; quality rungs before
+    width rungs. Each frame dict carries its working image under
+    "_img" and its final dimensions are written back to w/h. Every
+    adjustment is logged. Returns the final combined AVIF weight."""
+    state = {f["file"]: {"q": 0, "w": 0} for f in frames}
+    total = sum(_frame_avif_bytes(f["file"]) for f in frames)
+    log(f"Draw budget: frames {total // 1024} KB of "
+        f"{allowance // 1024} KB allowance")
+    while total > allowance:
+        candidates = []
+        for f in frames:
+            st = state[f["file"]]
+            if st["q"] < len(QUALITY_RUNGS) - 1 or st["w"] < len(WIDTH_RUNGS) - 1:
+                candidates.append((_frame_avif_bytes(f["file"]), f["file"]))
+        if not candidates:
+            log("Draw budget: WARNING — every frame is at the last rung "
+                f"and the wall is still {total // 1024} KB; the budget "
+                "gate will fail loudly, as designed")
+            break
+        _size, stem = max(candidates)
+        frame = next(f for f in frames if f["file"] == stem)
+        st = state[stem]
+        before = _frame_avif_bytes(stem)
+        img = frame["_img"]
+        if st["q"] < len(QUALITY_RUNGS) - 1:
+            st["q"] += 1
+            move = f"quality rung {st['q']} {QUALITY_RUNGS[st['q']]}"
+        else:
+            st["w"] += 1
+            width = WIDTH_RUNGS[st["w"]]
+            img = img.resize(
+                (width, round(img.height * width / img.width)),
+                Image.LANCZOS,
+            )
+            frame["_img"] = img
+            frame["w"], frame["h"] = img.size
+            move = f"width {width}px"
+        _save_frame(img, stem, QUALITY_RUNGS[st["q"]])
+        after = _frame_avif_bytes(stem)
+        total += after - before
+        log(f"Draw budget: {stem} stepped down ({move}): "
+            f"AVIF {before // 1024} KB -> {after // 1024} KB")
+    return total
+
+
 def figure_html(frame):
     stem = frame["file"]
     alt = html.escape(frame["alt"], quote=True)
@@ -359,9 +500,7 @@ def main(argv):
             n += 1
         used_stems.add(stem)
         img = process(entry["url"])
-        img.save(os.path.join(DRAW_DIR, stem + ".jpg"), quality=85)
-        img.save(os.path.join(DRAW_DIR, stem + ".webp"), "WEBP", quality=82)
-        img.save(os.path.join(DRAW_DIR, stem + ".avif"), "AVIF", quality=70)
+        _save_frame(img, stem, QUALITY_RUNGS[0])
         frames.append(
             {
                 "key": key,
@@ -371,6 +510,7 @@ def main(argv):
                 "alt": entry["alt"] or FALLBACK_ALT,
                 "w": img.width,
                 "h": img.height,
+                "_img": img,
             }
         )
 
@@ -379,6 +519,17 @@ def main(argv):
         stem, ext = os.path.splitext(f)
         if ext.lower() in (".jpg", ".webp", ".avif") and stem not in used_stems:
             os.remove(os.path.join(DRAW_DIR, f))
+
+    # Budget-proof the wall (issue #38): the homepage allowance is the
+    # target share of its total image budget minus everything on the
+    # page that is not the draw, measured the way the budget checker
+    # counts it. December-class months fit untouched; a heavier month
+    # steps down here instead of failing the gate after the fact.
+    non_draw = _served_weight(INDEX, "draw/")
+    allowance = int(INDEX_TOTAL_BUDGET * BUDGET_TARGET) - non_draw
+    enforce_draw_budget(frames, allowance)
+    for f in frames:
+        f.pop("_img", None)
 
     today = datetime.date.today()
     month_label = today.strftime("%B %Y")
