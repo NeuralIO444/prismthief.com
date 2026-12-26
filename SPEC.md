@@ -101,3 +101,25 @@ Supporting engineering already filed: dependency pinning and Dependabot (issue #
 
 - Audit and findings: `~/workspace/prismthief-site-audit-2026-12-19.md` (workspace copy)
 - Open issues at filing: #1–#9 on NeuralIO444/prismthief.com
+
+## 6. Button system
+
+Adopted Dec 26, 2026 (Matt's approval; full visual spec on the Button
+Set page). The classes live in `styles.css` under "Button system" and
+are the only buttons new work may use: `.btn` + one variant + one size.
+
+- Variants: `.btn-primary` (solid white — the one main action per
+  view), `.btn-secondary` (pill outline — the alternative action;
+  formalises the older `.order-btn`), `.btn-quiet` (no chrome —
+  toolbars, rows, dismissals), `.btn-danger` (destructive or
+  irreversible actions only).
+- Sizes: `.btn-sm` 32px, `.btn-md` 40px, `.btn-lg` 48px. Icon-only
+  buttons take `.btn-icon-only` and stay square. Icons sit leading by
+  default; trailing only when the icon is a direction (e.g. an arrow).
+- States: hover, pressed (scale .98), disabled, and loading (spinner +
+  present-tense label, e.g. "Deleting"). Every button carries a
+  `:focus-visible` outline.
+- **Danger is monochrome** (Matt's ruling, Dec 26, 2026): no colour
+  anywhere in the system. Danger reads through its double-weight
+  border, the heaviest label weight, an always-leading warning mark,
+  and full white inversion on hover.

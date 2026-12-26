@@ -764,3 +764,50 @@ a { text-underline-offset: 3px; }
   }
   .site-head nav a { margin-left: 0; }
 }
+
+/* ---------- Button system (adopted Dec 26, 2026 — spec: Button Set page) ----------
+   .btn base + variant + size. Danger is monochrome by ruling (Matt, Dec 26, 2026):
+   no colour anywhere; weight, the warning mark, and hover inversion carry it. */
+.btn{
+  appearance:none; display:inline-flex; align-items:center; justify-content:center;
+  font-family:inherit; font-weight:600; text-transform:uppercase; text-decoration:none;
+  border-radius:999px; border:1px solid transparent; cursor:pointer; white-space:nowrap;
+  transition:background .15s ease, border-color .15s ease, color .15s ease, transform .08s ease;
+}
+.btn svg{ flex:0 0 auto; display:block; }
+.btn-sm{ height:32px; padding:0 14px; font-size:11px; letter-spacing:.12em; gap:6px; }
+.btn-sm svg{ width:14px; height:14px; }
+.btn-md{ height:40px; padding:0 20px; font-size:12px; letter-spacing:.14em; gap:8px; }
+.btn-md svg{ width:16px; height:16px; }
+.btn-lg{ height:48px; padding:0 28px; font-size:13px; letter-spacing:.16em; gap:10px; }
+.btn-lg svg{ width:18px; height:18px; }
+.btn-icon-only{ padding:0; }
+.btn-sm.btn-icon-only{ width:32px; } .btn-md.btn-icon-only{ width:40px; } .btn-lg.btn-icon-only{ width:48px; }
+.btn:focus-visible{ outline:2px solid var(--text); outline-offset:2px; }
+/* Primary — solid white. One per view: the main action. */
+.btn-primary{ background:var(--text); color:var(--bg); border-color:var(--text); }
+.btn-primary:hover{ background:#fff; border-color:#fff; }
+.btn-primary:active{ background:#d4d4d4; border-color:#d4d4d4; transform:scale(.98); }
+/* Secondary — pill outline (formalises the existing .order-btn). The alternative action. */
+.btn-secondary{ background:transparent; color:var(--text); border-color:#454545; }
+.btn-secondary:hover{ border-color:var(--text); background:rgba(242,242,242,.06); }
+.btn-secondary:active{ background:rgba(242,242,242,.14); border-color:var(--text); transform:scale(.98); }
+/* Quiet — no chrome. Low-emphasis actions: toolbars, rows, dismissals. */
+.btn-quiet{ background:transparent; color:var(--text); border-color:transparent; }
+.btn-quiet:hover{ background:#1b1b1b; }
+.btn-quiet:active{ background:#262626; transform:scale(.98); }
+/* Danger — monochrome. Destructive or irreversible actions only; always carries the warning mark. */
+.btn-danger{ background:transparent; color:var(--text); border-color:var(--text); border-width:1px; font-weight:800; box-shadow:inset 0 0 0 1px var(--bg), inset 0 0 0 2px var(--text); }
+.btn-danger:hover{ background:var(--text); color:var(--bg); box-shadow:none; }
+.btn-danger:hover svg{ stroke:var(--bg); }
+.btn-danger:active{ background:#c9c9c9; color:var(--bg); box-shadow:none; transform:scale(.98); }
+/* Disabled + loading, shared across variants */
+.btn:disabled{ opacity:1; cursor:not-allowed; transform:none !important; pointer-events:none; }
+.btn-primary:disabled{ background:#2a2a2a; border-color:#2a2a2a; color:#6f6f6f; }
+.btn-secondary:disabled{ border-color:var(--line); color:#5c5c5c; background:transparent; }
+.btn-quiet:disabled{ color:#555; background:transparent; }
+.btn-danger:disabled{ border-color:#333; color:#666; box-shadow:inset 0 0 0 1px var(--bg), inset 0 0 0 2px #333; background:transparent; }
+.btn-danger:disabled svg{ stroke:#666; }
+.btn .spinner{ width:1em; height:1em; border-radius:50%; border:2px solid currentColor; border-top-color:transparent; animation:btn-spin .7s linear infinite; flex:0 0 auto; }
+@keyframes btn-spin{ to{ transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce){ .btn .spinner{ animation:none; border-top-color:currentColor; opacity:.5; } .btn{ transition:none; } }
