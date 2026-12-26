@@ -1,9 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>Prism Thief — New Photos</title>
-    <link>https://www.prismthief.com/</link>
-    <description>New photographs from Prism Thief (Matt Ciaglia) — Los Angeles street photography.</description>
+    <title>Prism Thief</title>
+    <link>https://www.prismthief.com</link>
+    <description>Matt Ciaglia is a street photographer based in Los Angeles, working under the name Prism Thief.</description>
+    <item>
+      <title>IPEX 2027</title>
+      <link>https://www.prismthief.com/exhibitions.html</link>
+      <guid isPermaLink="false">prismthief-show-ipex-2027</guid>
+      <pubDate>Fri, 01 Oct 2027 12:00:00 +0000</pubDate>
+      <description>Kyoto, Japan — October 2027</description>
+    </item>
+    <item>
+      <title>Postcards to Los Angeles</title>
+      <link>https://www.prismthief.com/exhibitions.html</link>
+      <guid isPermaLink="false">prismthief-show-postcards-to-los-angeles</guid>
+      <pubDate>Tue, 30 Mar 2027 12:00:00 +0000</pubDate>
+      <description>MONAD Gallery, Los Angeles — March 30–April 1, 2027</description>
+    </item>
+    <item>
+      <title>Al-Tiba9 Magazine, ISSUE23</title>
+      <link>https://www.prismthief.com/exhibitions.html</link>
+      <guid isPermaLink="false">prismthief-show-al-tiba9-magazine-issue23</guid>
+      <pubDate>Mon, 01 Feb 2027 12:00:00 +0000</pubDate>
+      <description>Publication — February 2027</description>
+    </item>
+    <item>
+      <title>MANOS DE OBRA</title>
+      <link>https://www.prismthief.com/exhibitions.html</link>
+      <guid isPermaLink="false">prismthief-show-manos-de-obra</guid>
+      <pubDate>Sat, 23 Jan 2027 12:00:00 +0000</pubDate>
+      <description>Santa Ana, CA — January 23, 2027</description>
+    </item>
+    <item>
+      <title>Rotterdam Photo 2027</title>
+      <link>https://www.prismthief.com/exhibitions.html</link>
+      <guid isPermaLink="false">prismthief-show-rotterdam-photo-2027</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Rotterdam, Netherlands</description>
+    </item>
+    <item>
+      <title>Arts in Square Photobook Vol. 3</title>
+      <link>https://www.prismthief.com/exhibitions.html</link>
+      <guid isPermaLink="false">prismthief-show-arts-in-square-photobook-vol-3</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Below Grand Gallery, New York</description>
+    </item>
     <item>
       <title>Directions</title>
       <link>https://www.prismthief.com/selected.html</link>
@@ -17,6 +59,13 @@
       <guid isPermaLink="false">prismthief-photo-fresh-cuts</guid>
       <pubDate>Sun, 13 Dec 2026 12:00:00 +0000</pubDate>
       <description>Fresh Cuts</description>
+    </item>
+    <item>
+      <title>The December 2026 Wall</title>
+      <link>https://www.prismthief.com/</link>
+      <guid isPermaLink="false">prismthief-wall-2026-12</guid>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 +0000</pubDate>
+      <description>The December 2026 draw — 32 frames from the Tumblr archive, on the Work wall at Prism Thief.</description>
     </item>
     <item>
       <title>Concrete Geometry</title>
@@ -59,48 +108,6 @@
       <guid isPermaLink="false">prismthief-photo-lunch-break</guid>
       <pubDate>Thu, 26 Nov 2026 12:00:00 +0000</pubDate>
       <description>Lunch Break</description>
-    </item>
-    <item>
-      <title>Slow Lane</title>
-      <link>https://www.prismthief.com/selected.html</link>
-      <guid isPermaLink="false">prismthief-photo-slow-lane</guid>
-      <pubDate>Thu, 26 Nov 2026 12:00:00 +0000</pubDate>
-      <description>Slow Lane</description>
-    </item>
-    <item>
-      <title>One Way</title>
-      <link>https://www.prismthief.com/selected.html</link>
-      <guid isPermaLink="false">prismthief-photo-one-way</guid>
-      <pubDate>Thu, 26 Nov 2026 12:00:00 +0000</pubDate>
-      <description>One Way</description>
-    </item>
-    <item>
-      <title>Face Value</title>
-      <link>https://www.prismthief.com/selected.html</link>
-      <guid isPermaLink="false">prismthief-photo-face-value</guid>
-      <pubDate>Thu, 26 Nov 2026 12:00:00 +0000</pubDate>
-      <description>Face Value</description>
-    </item>
-    <item>
-      <title>Last Call</title>
-      <link>https://www.prismthief.com/selected.html</link>
-      <guid isPermaLink="false">prismthief-photo-last-call</guid>
-      <pubDate>Thu, 26 Nov 2026 12:00:00 +0000</pubDate>
-      <description>Last Call</description>
-    </item>
-    <item>
-      <title>Underpass</title>
-      <link>https://www.prismthief.com/selected.html</link>
-      <guid isPermaLink="false">prismthief-photo-underpass</guid>
-      <pubDate>Thu, 26 Nov 2026 12:00:00 +0000</pubDate>
-      <description>Underpass</description>
-    </item>
-    <item>
-      <title>Closed for the Evening</title>
-      <link>https://www.prismthief.com/selected.html</link>
-      <guid isPermaLink="false">prismthief-photo-closed-for-the-evening</guid>
-      <pubDate>Thu, 26 Nov 2026 12:00:00 +0000</pubDate>
-      <description>Closed for the Evening</description>
     </item>
   </channel>
 </rss>

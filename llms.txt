@@ -44,6 +44,7 @@ Prints are coming soon, as the Selected Works page states. Published prices: 8 Ã
 
 ## More
 
+- [RSS feed](https://www.prismthief.com/feed.xml): New walls, exhibitions, and photographs from the site.
 - [Press](https://www.prismthief.com/press.html): Press sheet â€” bio, artist statement, selected exhibitions, and press contact.
 - [Now](https://www.prismthief.com/now.html): What I'm doing lately.
 

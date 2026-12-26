@@ -555,12 +555,15 @@ def main(argv):
     if not regenerate_index(frames, month_label, next_swap_label, month_key):
         return 1
 
-    # Same closing steps as the gallery build: restamp the service worker
+    # Same closing steps as the gallery build: refresh the site feed
+    # (the new wall is its newest item), restamp the service worker
     # and rehash the defacement manifest so no gate false-alarms.
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import build_gallery
+    import feed as feed_module
     import make_manifest
 
+    feed_module.write_feed()
     build_gallery.bump_sw_version()
     manifest = make_manifest.write_manifest()
     print(

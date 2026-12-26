@@ -11,7 +11,7 @@ Drop JPGs into photos/ and this script rebuilds the site's curated gallery:
   - regenerates the gallery block in selected.html between the GALLERY markers
   - regenerates the per-photo JSON-LD block between the PHOTODATA markers
   - generates one canonical page per photo under photo/<slug>.html
-  - rewrites sitemap.xml (with build dates) and feed.xml (new-photo RSS)
+  - rewrites sitemap.xml (with build dates) and feed.xml (via tools/feed.py)
   - removes outputs for photos no longer in photos/
 
 (index.html's rotating Tumblr draw is a separate tool: tools/draw.py.)
@@ -237,37 +237,13 @@ def write_sitemap(photos):
 
 
 def write_feed(photos):
-    def pubdate(added):
-        try:
-            d = datetime.date.fromisoformat(added)
-        except Exception:
-            d = datetime.date.today()
-        dt = datetime.datetime(d.year, d.month, d.day, 12, 0, tzinfo=datetime.timezone.utc)
-        return email.utils.format_datetime(dt)
+    """The site feed is composed by tools/feed.py (walls from the
+    draw ledger, exhibitions from exhibitions.html, and these photos);
+    this stays as the gallery build's call into it."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import feed as feed_module
 
-    items = []
-    for p in sorted(photos, key=lambda x: x["added"], reverse=True):
-        desc = p["title"] + (f" — {p['exif_line']}" if p["exif_line"] else "")
-        items.append(
-            "    <item>\n"
-            f"      <title>{html.escape(p['title'])}</title>\n"
-            f"      <link>{SITE}/selected.html</link>\n"
-            f"      <guid isPermaLink=\"false\">prismthief-photo-{p['slug']}</guid>\n"
-            f"      <pubDate>{pubdate(p['added'])}</pubDate>\n"
-            f"      <description>{html.escape(desc)}</description>\n"
-            "    </item>"
-        )
-    xml = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<rss version="2.0">\n  <channel>\n'
-        "    <title>Prism Thief — New Photos</title>\n"
-        f"    <link>{SITE}/</link>\n"
-        "    <description>New photographs from Prism Thief (Matt Ciaglia) — "
-        "Los Angeles street photography.</description>\n"
-        + "\n".join(items)
-        + "\n  </channel>\n</rss>\n"
-    )
-    open(os.path.join(ROOT, "feed.xml"), "w").write(xml)
+    feed_module.write_feed(photos)
 
 
 def photodata_block(photos):
@@ -374,7 +350,7 @@ def photo_page_html(p, prev, nxt):
 <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="alternate" type="application/rss+xml" title="Prism Thief — New Photos" href="../feed.xml">
+<link rel="alternate" type="application/rss+xml" title="Prism Thief" href="../feed.xml">
 <link rel="stylesheet" href="../styles.css">
 <script type="application/ld+json">
 {ld}
