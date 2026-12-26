@@ -123,3 +123,31 @@ are the only buttons new work may use: `.btn` + one variant + one size.
   anywhere in the system. Danger reads through its double-weight
   border, the heaviest label weight, an always-leading warning mark,
   and full white inversion on hover.
+
+## 7. Form system
+
+Adopted Dec 26, 2026 (Matt's approval; full visual spec on the Form
+Components page). The classes live in `styles.css` under "Form system".
+
+- **Square is the system style for all fields** (Matt's ruling, Dec 26,
+  2026): sharp corners, 1px hairline borders (#3d3d3d) on #101010.
+  Buttons stay pills (§6) — the contrast is deliberate.
+- Components: text field, dropdown, checkbox, date picker, file
+  upload (`.field`, `.flabel`, `.fhelp`, `.checkrow`, `.dropzone`,
+  `.filelist`). Every field carries a tracked uppercase label, optional
+  help text under it, and 16px input text (stops iOS zoom on focus).
+- States: focus is a white inset ring; **error** is a heavy white
+  inset bar + mark + a plain-language message, and the label gains
+  "— needs attention"; **success** is a grey inset bar + check + a
+  quiet confirmation. Monochrome throughout: no state is carried by
+  colour alone. A failed submit shows the `.form-error-summary` box
+  first, then per-field errors; success swaps in `.success-panel`.
+- Keyboard: logical tab order, visible focus on every control,
+  checkbox and dropzone fully operable by keyboard, error summary
+  receives focus on a failed submit.
+- Forms use the §6 buttons unchanged: Primary submits, Quiet clears
+  or removes, Danger (with its warning mark) discards.
+- Shipping a live form still obeys SECURITY-SPEC: honeypot + CAPTCHA
+  or it doesn't ship, and the CSP `form-action` must be revisited in
+  the open at that time. The reference pattern (commission inquiry)
+  composes an email instead of posting to a backend.

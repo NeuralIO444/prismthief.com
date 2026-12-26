@@ -811,3 +811,98 @@ a { text-underline-offset: 3px; }
 .btn .spinner{ width:1em; height:1em; border-radius:50%; border:2px solid currentColor; border-top-color:transparent; animation:btn-spin .7s linear infinite; flex:0 0 auto; }
 @keyframes btn-spin{ to{ transform:rotate(360deg); } }
 @media (prefers-reduced-motion: reduce){ .btn .spinner{ animation:none; border-top-color:currentColor; opacity:.5; } .btn{ transition:none; } }
+
+/* ---------- Form system (adopted Dec 26, 2026 — spec: Form Components page) ----------
+   Square is the system style for ALL fields (Matt's ruling, Dec 26, 2026):
+   sharp corners, hairline borders. Buttons stay pills (see Button system above).
+   Errors and success are monochrome: weight, marks, and plain words, never colour. */
+.field{ margin-bottom:22px; }
+.field:last-child{ margin-bottom:0; }
+label.flabel, .flabel{
+  display:block; font-size:11px; letter-spacing:.18em; text-transform:uppercase; font-weight:700; margin-bottom:8px;
+}
+.flabel .req{ color:var(--text); }
+.flabel .opt{ color:#737373; letter-spacing:.08em; font-weight:400; text-transform:none; font-size:12px; margin-left:6px; }
+.fhelp{ font-size:13px; color:var(--muted); margin:-3px 0 8px; }
+.field .fhelp{ margin-top:-3px; }
+.field input[type="text"], .field input[type="email"], .field input[type="date"], .field select, .field textarea{
+  width:100%; min-height:48px; background:#101010; color:var(--text);
+  border:1px solid #3d3d3d; border-radius:0;
+  font:inherit; font-size:16px; /* 16px stops iOS zoom on focus */
+  padding:11px 14px; appearance:none; -webkit-appearance:none;
+}
+.field textarea{ min-height:120px; resize:vertical; line-height:1.5; }
+.field input::placeholder, .field textarea::placeholder{ color:#5c5c5c; }
+.field input:hover, .field select:hover, .field textarea:hover{ border-color:#5a5a5a; }
+.field input:focus, .field select:focus, .field textarea:focus{ outline:none; border-color:#fff; box-shadow:inset 0 0 0 1px #fff; }
+.field select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23f2f2f2' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 14px center; padding-right:40px; cursor:pointer;
+}
+.field input[type="date"]{ cursor:pointer; }
+.field input[type="date"]::-webkit-calendar-picker-indicator{ filter:invert(1); opacity:.75; cursor:pointer; }
+/* Error — heavy inset bar + mark + words. Never colour alone. */
+.field.is-error input, .field.is-error select, .field.is-error textarea, .field.is-error .dropzone{
+  border-color:var(--text); box-shadow:inset 4px 0 0 0 var(--text);
+}
+.field.is-error .flabel::after{ content:" — needs attention"; color:var(--muted); letter-spacing:.05em; font-weight:400; text-transform:none; font-size:12px; }
+.ferror{ display:none; font-size:13.5px; margin-top:8px; align-items:flex-start; gap:8px; }
+.field.is-error .ferror{ display:flex; }
+.ferror .mark{ flex:none; width:17px; height:17px; margin-top:1px; border:1.5px solid var(--text); display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; line-height:1; }
+/* Success — grey inset bar + check + quiet confirmation */
+.field.is-success input, .field.is-success select, .field.is-success textarea{ border-color:#6f6f6f; box-shadow:inset 4px 0 0 0 #6f6f6f; }
+.fsuccess{ display:none; font-size:13.5px; color:var(--muted); margin-top:8px; align-items:flex-start; gap:8px; }
+.field.is-success .fsuccess{ display:flex; }
+.fsuccess .check{ flex:none; width:17px; height:17px; margin-top:1px; background:var(--text); color:var(--bg); display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; line-height:1; }
+.fsuccess strong{ color:var(--text); }
+.field input:disabled, .field select:disabled, .field textarea:disabled{ opacity:.45; cursor:not-allowed; background:#0a0a0a; }
+.field.is-disabled .flabel, .field.is-disabled .fhelp{ opacity:.45; }
+/* Checkbox (square) */
+.checkrow{ display:flex; gap:12px; align-items:flex-start; padding:12px 0; }
+.checkrow input[type="checkbox"]{
+  appearance:none; -webkit-appearance:none; flex:none; width:24px; height:24px; min-height:24px; margin:1px 0 0;
+  background:#101010; border:1.5px solid #3d3d3d; border-radius:0; cursor:pointer; position:relative; padding:0;
+}
+.checkrow input[type="checkbox"]:hover{ border-color:var(--text); }
+.checkrow input[type="checkbox"]:checked{ background:var(--text); border-color:var(--text); }
+.checkrow input[type="checkbox"]:checked::after{
+  content:""; position:absolute; left:7px; top:3px; width:6px; height:11px;
+  border:solid var(--bg); border-width:0 3px 3px 0; transform:rotate(42deg);
+}
+.checkrow input[type="checkbox"]:focus-visible{ outline:2px solid #fff; outline-offset:3px; }
+.checkrow input[type="checkbox"]:disabled{ opacity:.4; cursor:not-allowed; }
+.checkrow label{ font-size:15px; line-height:1.45; cursor:pointer; padding-top:2px; }
+.checkrow label small{ display:block; color:var(--muted); font-size:13px; margin-top:2px; }
+.field.is-error .checkrow input[type="checkbox"]{ border-color:var(--text); box-shadow:inset 3px 0 0 0 var(--text); }
+/* File upload */
+.dropzone{ border:1.5px dashed #3d3d3d; background:#101010; padding:26px 18px; text-align:center; cursor:pointer; }
+.dropzone:hover, .dropzone.is-drag{ border-color:var(--text); background:#161616; }
+.dropzone:focus-visible{ outline:2px solid #fff; outline-offset:3px; }
+.dropzone .dz-icon{ font-size:22px; line-height:1; display:block; margin-bottom:10px; font-weight:300; }
+.dropzone .dz-main{ font-size:15px; font-weight:600; }
+.dropzone .dz-main u{ text-underline-offset:3px; }
+.dropzone .dz-sub{ font-size:13px; color:var(--muted); margin-top:5px; }
+.filelist{ list-style:none; margin:12px 0 0; padding:0; }
+.filelist li{ display:flex; align-items:center; gap:10px; border:1px solid var(--line); background:var(--panel-2); padding:9px 10px 9px 14px; margin-top:8px; font-size:13.5px; }
+.filelist .fname{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; }
+.filelist .fsize{ color:#737373; font-size:12px; white-space:nowrap; }
+.filelist button{
+  flex:none; width:36px; height:36px; border:1px solid #3d3d3d; background:transparent; color:var(--text);
+  font-size:15px; cursor:pointer; line-height:1;
+}
+.filelist button:hover{ background:var(--text); color:var(--bg); }
+/* Form shell, error summary, success panel */
+.form-shell{ border:1px solid #3d3d3d; background:var(--panel); padding:28px 24px 24px; max-width:680px; }
+.form-shell h3{ font-size:20px; margin:0 0 4px; letter-spacing:-.01em; }
+.form-shell .form-sub{ color:var(--muted); font-size:14.5px; margin:0 0 24px; }
+.form-grid2{ display:grid; grid-template-columns:1fr 1fr; gap:0 18px; }
+.form-error-summary{ display:none; border:1.5px solid var(--text); padding:14px 16px; margin-bottom:22px; font-size:14px; }
+.form-error-summary.show{ display:block; }
+.form-error-summary b{ display:block; font-size:11px; letter-spacing:.18em; text-transform:uppercase; margin-bottom:6px; }
+.form-error-summary ul{ margin:0; padding-left:18px; color:var(--muted); }
+.form-error-summary a{ color:var(--text); }
+.success-panel{ display:none; border:1.5px solid var(--text); padding:22px; background:var(--panel-2); }
+.success-panel.show{ display:block; }
+.success-panel .big-check{ width:40px; height:40px; background:var(--text); color:var(--bg); display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; margin-bottom:14px; }
+.success-panel h4{ margin:0 0 6px; font-size:19px; }
+.success-panel p{ color:var(--muted); font-size:14.5px; margin:0 0 12px; }
