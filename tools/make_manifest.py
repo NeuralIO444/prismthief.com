@@ -25,7 +25,7 @@ MANIFEST = os.path.join(ROOT, "site-manifest.json")
 
 ROOT_FILES = (
     "styles.css", "script.js", "contact.js", "sw.js", "gallery.json",
-    "draw.json", "feed.xml", "sitemap.xml", "robots.txt",
+    "draw.json", "feed.xml", "sitemap.xml", "robots.txt", "llms.txt",
     "manifest.webmanifest",
 )
 RECURSIVE_DIRS = ("images", "downloads", "draw")

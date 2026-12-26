@@ -1,3 +1,4 @@
+# Machine-readable site summary for AI crawlers: https://www.prismthief.com/llms.txt
 User-agent: *
 Allow: /
 
