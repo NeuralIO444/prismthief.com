@@ -348,10 +348,15 @@
   function bindSet(figs) {
     figs.forEach(function (fig, i) {
       fig.addEventListener('click', function (e) {
+        // The PRINT button under each Selected frame is a real link to
+        // the photo page — let its clicks (and keyboard activation)
+        // through instead of opening the viewer.
+        if (e.target.closest && e.target.closest('.print-btn')) return;
         e.preventDefault();
         open(figs, i);
       });
       fig.addEventListener('keydown', function (e) {
+        if (e.target.closest && e.target.closest('.print-btn')) return;
         if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
           e.preventDefault();
           open(figs, i);

@@ -505,12 +505,7 @@ footer {
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .grid picture { display: block; }
 
-/* Prints page */
-.prices { width: 100%; border-collapse: collapse; margin: 20px 0 10px; }
-.prices th, .prices td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); }
-.prices th.price { text-align: right; }
-.prices th { color: var(--muted); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
-.prices td.price { text-align: right; font-variant-numeric: tabular-nums; }
+/* Prints (consolidated onto Selected Works, Dec 2026) */
 .fineprint { color: var(--muted); font-size: 14px; line-height: 1.6; margin-top: 14px; }
 .subhead { margin: 34px 0 12px; font-size: 18px; letter-spacing: 0.04em; }
 .steps { margin: 0 0 22px 20px; line-height: 1.7; color: var(--text); }
@@ -522,6 +517,54 @@ footer {
 .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 30px; }
 .strip picture { display: block; }
 .strip img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+
+/* Print block under the Selected Works wall + the PRINT buttons.
+   The flash keyframes are Matt's exposure curve (peak at frame 1,
+   exponential falloff, ~17% at frame 5, gone by frame 12, 0.48s):
+   on hover the button white-blooms while the photograph flashes to a
+   full negative at the peak, both decaying on the same curve. */
+.prints-block { margin-top: 36px; }
+.prints-sizes { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); margin-bottom: 26px; }
+.prints-sizes div { padding: 8px 10px; }
+.prints-sizes div + div { border-left: 1px solid var(--line); }
+.prints-sizes span { color: var(--muted); }
+.print-btn { display: block; text-align: center; border: 1.5px solid #4d4d4d; color: #6f6f6f; padding: 7px 0; margin-top: 9px; font-size: 11px; letter-spacing: 0.35em; font-weight: 600; text-decoration: none; }
+.grid figure:hover .print-btn, .print-btn:focus-visible { border-color: #fff; color: #fff; }
+.grid figure:hover .print-btn, .print-btn:focus-visible { animation: print-flash-btn 0.48s linear 1; }
+.grid figure:hover img, .grid figure:focus-within img { animation: print-flash-img 0.48s linear 1; }
+@keyframes print-flash-btn {
+  0% { background: rgba(255,255,255,0); }
+  8.3% { background: rgba(255,255,255,1); color: #000; box-shadow: 0 0 16px rgba(255,255,255,.55); }
+  16.7% { background: rgba(255,255,255,.62); color: #000; box-shadow: 0 0 10px rgba(255,255,255,.34); }
+  25% { background: rgba(255,255,255,.42); color: #fff; box-shadow: 0 0 7px rgba(255,255,255,.23); }
+  33.3% { background: rgba(255,255,255,.27); box-shadow: 0 0 5px rgba(255,255,255,.15); }
+  41.7% { background: rgba(255,255,255,.17); box-shadow: 0 0 3px rgba(255,255,255,.09); }
+  50% { background: rgba(255,255,255,.115); box-shadow: 0 0 2px rgba(255,255,255,.06); }
+  58.3% { background: rgba(255,255,255,.08); box-shadow: 0 0 2px rgba(255,255,255,.04); }
+  66.7% { background: rgba(255,255,255,.052); box-shadow: 0 0 1px rgba(255,255,255,.03); }
+  75% { background: rgba(255,255,255,.033); box-shadow: 0 0 1px rgba(255,255,255,.02); }
+  83.3% { background: rgba(255,255,255,.02); box-shadow: 0 0 0 rgba(255,255,255,.01); }
+  91.7% { background: rgba(255,255,255,.01); box-shadow: 0 0 0 rgba(255,255,255,0); }
+  100% { background: rgba(255,255,255,0); color: #fff; }
+}
+@keyframes print-flash-img {
+  0% { filter: invert(0) brightness(1); }
+  8.3% { filter: invert(1) brightness(1.35); }
+  16.7% { filter: invert(.62) brightness(1.22); }
+  25% { filter: invert(.42) brightness(1.15); }
+  33.3% { filter: invert(.27) brightness(1.09); }
+  41.7% { filter: invert(.17) brightness(1.06); }
+  50% { filter: invert(.115) brightness(1.04); }
+  58.3% { filter: invert(.08) brightness(1.03); }
+  66.7% { filter: invert(.052) brightness(1.02); }
+  75% { filter: invert(.033) brightness(1.01); }
+  83.3% { filter: invert(.02) brightness(1.01); }
+  91.7% { filter: invert(.01) brightness(1); }
+  100% { filter: invert(0) brightness(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid figure:hover .print-btn, .print-btn:focus-visible, .grid figure:hover img, .grid figure:focus-within img { animation: none; }
+}
 .grid figcaption small { display: block; margin-top: 2px; font-size: 11px; opacity: 0.75; letter-spacing: 0.03em; }
 .grid figcaption small.exif, .lightbox p .exif, .photo-full figcaption small.exif { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
 .lightbox p .exif { display: block; margin-top: 3px; font-size: 12px; }

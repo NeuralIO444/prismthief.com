@@ -38,9 +38,9 @@ Previously:
 
 ## Prints
 
-Prints are coming soon, as the prints page states. Published prices: 8 × 10 in — $75 · 11 × 14 in — $150 · 16 × 20 in — $300, matte fine-art.
+Prints are coming soon, as the Selected Works page states. Published prices: 8 × 10 in — $75 · 11 × 14 in — $150 · 16 × 20 in — $300, matte fine-art.
 
-- [Prints](https://www.prismthief.com/prints.html): Sizes, prices, and how ordering will work.
+- [Prints](https://www.prismthief.com/selected.html#prints): Sizes and how ordering will work, in the prints block under Selected Works.
 
 ## More
 

@@ -62,7 +62,6 @@ TODAY = datetime.date.today().isoformat()
 PAGES = [
     ("index.html", "1.0"),
     ("selected.html", "0.9"),
-    ("prints.html", "0.8"),
     ("presets.html", "0.7"),
     ("los-angeles.html", "0.8"),
     ("exhibitions.html", "0.7"),
@@ -390,7 +389,6 @@ def photo_page_html(p, prev, nxt):
     <a href="../index.html">Work</a>
     <a href="../selected.html">Selected Works</a>
     <a href="../exhibitions.html">Exhibitions</a>
-    <a href="../prints.html">Prints</a>
     <a href="../presets.html">Presets</a>
     <a href="../about.html">About</a>
   </nav>
@@ -417,7 +415,7 @@ def photo_page_html(p, prev, nxt):
       {prev_link}
       {next_link}
     </nav>
-    <p class="fineprint">This photograph is available as a <a href="../prints.html">print</a>.</p>
+    <p class="fineprint">This photograph is available as a <a href="../selected.html#prints">print</a>.</p>
   </section>
 </main>
 
@@ -584,7 +582,10 @@ def grid_figure(entry, width, height, alt, small):
     (issue #52) carry the photo's slug, title and — when the hand-written
     fields exist in gallery.json — its date and place, so script.js can
     open the in-site viewer; the caption title still links to the
-    photo's own page for anyone who lands there directly."""
+    photo's own page for anyone who lands there directly. The PRINT
+    button under the caption is a plain link to the photo page (the
+    prints consolidation, Dec 2026): script.js's viewer binding lets
+    .print-btn clicks through instead of opening the viewer."""
     slug = entry["slug"]
     title = html.escape(entry["title"])
     attrs = (
@@ -599,7 +600,8 @@ def grid_figure(entry, width, height, alt, small):
     return (
         f'      <figure tabindex="0" role="button" aria-label="View {title} full screen"{attrs}><picture><source srcset="images/{slug}.avif" type="image/avif"><source srcset="images/{slug}.webp" type="image/webp">'
         f'<img src="images/{slug}.jpg" width="{width}" height="{height}" loading="lazy" alt="{html.escape(alt, quote=True)}"></picture>'
-        f'<figcaption><a class="photo-link" href="photo/{slug}.html">{title}</a>{small}</figcaption></figure>'
+        f'<figcaption><a class="photo-link" href="photo/{slug}.html">{title}</a>{small}</figcaption>'
+        f'<a class="print-btn" href="photo/{slug}.html">PRINT</a></figure>'
     )
 
 

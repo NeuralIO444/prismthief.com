@@ -3,7 +3,7 @@
 
 Checks, against the files on disk:
   - every internal link/image/script/style referenced by the HTML pages exists
-  - index.html, selected.html and prints.html carry title, description, canonical, og:image
+  - index.html and selected.html carry title, description, canonical, og:image
   - the photo-data JSON-LD block is present in selected.html
   - every image file is within the per-file weight budget
   - sitemap.xml and feed.xml are well-formed XML
@@ -25,8 +25,8 @@ from html.parser import HTMLParser
 ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(
     os.path.dirname(os.path.abspath(__file__))
 )
-PAGES = ["index.html", "selected.html", "prints.html", "presets.html", "los-angeles.html", "404.html"]
-META_PAGES = ["index.html", "selected.html", "prints.html", "presets.html", "los-angeles.html"]
+PAGES = ["index.html", "selected.html", "presets.html", "los-angeles.html", "404.html"]
+META_PAGES = ["index.html", "selected.html", "presets.html", "los-angeles.html"]
 IMAGE_BUDGET = 500_000  # bytes per image file
 failures = []
 
@@ -521,11 +521,18 @@ def check_page_registry():
 
 def check_prices():
     """Print prices are single-sourced in tools/prices.json. Every price
-    mention in prints.html, los-angeles.html, and tools/build_gallery.py
-    must be a canonical price, and the size->price pairings the pages
-    print (the prints table, the JSON-LD offers, the LA page's
-    priceRange and prose sentence) must be the canonical ones — so the
-    site can never disagree with itself about a price in public."""
+    mention in selected.html, los-angeles.html, and tools/build_gallery.py
+    must be a canonical price, and the pairings the site publishes (the
+    Product JSON-LD offers on selected.html, the LA page's priceRange
+    and prose sentence) must be the canonical ones — so the site can
+    never disagree with itself about a price in public.
+
+    Amended in the open, Dec 2026, under Matt's prints-consolidation
+    ruling: the standalone prints page was retired and prices came off
+    the visible pages, so this check no longer requires a visible price
+    table in prints.html. The canonical prices now live in the Product
+    JSON-LD offers on selected.html, and that is what it verifies; the
+    non-canonical-$ scan and the prices.json pinning are unchanged."""
     table_path = os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "prices.json"
     )
@@ -537,7 +544,7 @@ def check_prices():
     prices = [entry["price"] for entry in table]
     allowed = set(prices)
     texts = {}
-    for rel in ("prints.html", "los-angeles.html",
+    for rel in ("selected.html", "los-angeles.html",
                 os.path.join("tools", "build_gallery.py")):
         texts[rel] = open(os.path.join(ROOT, rel), encoding="utf-8").read()
     for rel, text in texts.items():
@@ -545,22 +552,13 @@ def check_prices():
             if int(m.group(1)) not in allowed:
                 fail(f"{rel}: price mention ${m.group(1)} is not in the "
                      "canonical table (tools/prices.json)")
-    prints = texts["prints.html"]
+    selected = texts["selected.html"]
     offers = sorted(
-        int(v) for v in re.findall(r'"price":\s*(\d+)', prints)
+        int(v) for v in re.findall(r'"price":\s*(\d+)', selected)
     )
     if offers != sorted(prices):
-        fail(f"prints.html: JSON-LD offer prices {offers} != canonical "
+        fail(f"selected.html: JSON-LD offer prices {offers} != canonical "
              f"table {sorted(prices)}")
-    for entry in table:
-        row = re.search(
-            r"<td>" + re.escape(entry["size"]) + r"</td>.*?"
-            r'<td class="price">\$' + str(entry["price"]) + r"</td>",
-            prints, re.S,
-        )
-        if not row:
-            fail(f"prints.html: price table row for {entry['size']} at "
-                 f"${entry['price']} missing or changed")
     la = texts["los-angeles.html"]
     if f'"priceRange": "${min(prices)} - ${max(prices)}"' not in la:
         fail("los-angeles.html: JSON-LD priceRange does not match the "
