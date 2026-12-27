@@ -432,10 +432,10 @@ def _extract_block(text, pattern):
 
 def check_shared_blocks():
     """Shared-furniture pinning: the header, footer, and CSP are
-    copy-pasted into every root page and stamped into every photo page
-    by the build_gallery template — 24 served copies of each. Nothing
-    used to keep the copies in agreement; this check does. The canonical
-    header/footer are the copies in about.html; photo pages are compared
+    single-sourced from tools/partials/ and stamped onto every root
+    page by tools/build_pages.py and into every photo page by the
+    build_gallery template — 24 served copies of each. The partials
+    are the only source; photo pages are compared
     after stripping their ../ path prefixes, and index.html's two
     sanctioned anchor variants (wordmark -> #top, Work -> #work) are
     mapped back to the canonical links before comparing."""
@@ -458,9 +458,13 @@ def check_shared_blocks():
     )
     if not m or m.group(1) != CANONICAL_CSP_404:
         fail("404.html: CSP differs from its pinned stricter policy")
-    ref = open(os.path.join(ROOT, "about.html"), encoding="utf-8").read()
-    canon_header = _extract_block(ref, r'<header class="site-head">.*?</header>')
-    canon_footer = _extract_block(ref, r"<footer>.*?</footer>")
+    # The canonical furniture lives in tools/partials/ (SPEC SS10);
+    # every page and generator is compared against those two files.
+    partials = os.path.join(ROOT, "tools", "partials")
+    with open(os.path.join(partials, "header.html"), encoding="utf-8") as fh:
+        canon_header = fh.read()
+    with open(os.path.join(partials, "footer.html"), encoding="utf-8") as fh:
+        canon_footer = fh.read()
     for page, is_photo in pages:
         text = open(os.path.join(ROOT, page), encoding="utf-8").read()
         header = _extract_block(text, r'<header class="site-head">.*?</header>')
@@ -475,11 +479,11 @@ def check_shared_blocks():
                 header = header.replace('href="#work"', 'href="index.html"')
             if header != canon_header:
                 fail(f"{page}: header block differs from the canonical "
-                     "copy in about.html")
+                     "copy in tools/partials")
         footer = _extract_block(text, r"<footer>.*?</footer>")
         if footer != canon_footer:
             fail(f"{page}: footer block differs from the canonical "
-                 "copy in about.html")
+                 "copy in tools/partials")
 
 
 def check_page_registry():

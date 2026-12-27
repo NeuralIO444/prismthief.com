@@ -201,3 +201,16 @@ Registry:
 | Link | Minted | Target (frozen) | For |
 | --- | --- | --- | --- |
 | /go/manos | 2026-12-26 | /photo/fresh-cuts.html | MANOS DE OBRA, "Fresh Cuts", Jan 23, 2027 |
+
+## 10. Shared furniture, single source
+
+The site header and footer live once, in `tools/partials/header.html`
+and `tools/partials/footer.html`. Everything that carries them stamps
+from those two files: `tools/build_pages.py` for the hand-maintained
+root pages (index keeps its #top/#work anchor variants), the
+build_gallery template for photo pages (links prefixed ../), and
+tools/walls.py for the Previous Walls pages. To change the header or
+footer: edit the partial, run build_pages.py, let the generators
+rebuild, and push — check_site.py compares every served copy against
+the partials and fails on any drift. 404.html is standalone and
+carries neither.
