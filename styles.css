@@ -679,6 +679,30 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   .grid figure:hover .print-btn, .print-btn:focus-visible, .grid figure:hover img, .grid figure:focus-within img { animation: none; }
 }
+/* Draw wall hover flash (Matt, 2026-12-26): black-and-white frames take the
+   Selected Works print flash; color frames take an exposure flash on the
+   same curve, brightness only, no negative. The hover scale and shadow on
+   .draw-grid figures are untouched and compose with the flash. */
+.draw-grid figure.is-bw:hover img, .draw-grid figure.is-bw:focus-within img { animation: print-flash-img 0.48s linear 1; }
+.draw-grid figure:not(.is-bw):hover img, .draw-grid figure:not(.is-bw):focus-within img { animation: draw-flash-color 0.48s linear 1; }
+@keyframes draw-flash-color {
+  0% { filter: brightness(1) saturate(1); }
+  8.3% { filter: brightness(1.5) saturate(.7); }
+  16.7% { filter: brightness(1.31) saturate(.814); }
+  25% { filter: brightness(1.21) saturate(.874); }
+  33.3% { filter: brightness(1.135) saturate(.919); }
+  41.7% { filter: brightness(1.085) saturate(.949); }
+  50% { filter: brightness(1.058) saturate(.966); }
+  58.3% { filter: brightness(1.04) saturate(.976); }
+  66.7% { filter: brightness(1.026) saturate(.984); }
+  75% { filter: brightness(1.017) saturate(.99); }
+  83.3% { filter: brightness(1.01) saturate(.994); }
+  91.7% { filter: brightness(1.005) saturate(.997); }
+  100% { filter: brightness(1) saturate(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw-grid figure:hover img, .draw-grid figure:focus-within img { animation: none; }
+}
 .grid figcaption small { display: block; margin-top: 2px; font-size: 11px; opacity: 0.75; letter-spacing: 0.03em; }
 .grid figcaption small.exif, .lightbox p .exif, .photo-full figcaption small.exif { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
 .lightbox p .exif { display: block; margin-top: 3px; font-size: 12px; }

@@ -384,6 +384,30 @@ def enforce_draw_budget(frames, allowance, log=print):
     return total
 
 
+_bw_cache = {}
+
+
+def _is_bw(stem, base):
+    """True when the frame's JPG is (near-)monochrome. The draw wall's
+    hover flash uses the print flash for B&W frames and an exposure
+    flash for color frames (Matt, 2026-12-26)."""
+    cache_key = (base, stem)
+    if cache_key in _bw_cache:
+        return _bw_cache[cache_key]
+    result = False
+    try:
+        from PIL import Image as _Image
+        path = os.path.join(ROOT, base, stem + ".jpg")
+        im = _Image.open(path).convert("RGB").resize((48, 48))
+        px = list(im.getdata())
+        sat = sum(max(p) - min(p) for p in px) / len(px)
+        result = sat < 14
+    except Exception:
+        result = False
+    _bw_cache[cache_key] = result
+    return result
+
+
 def figure_html(frame, base="draw"):
     stem = frame["file"]
     alt = html.escape(frame["alt"], quote=True)
@@ -417,8 +441,9 @@ def figure_html(frame, base="draw"):
             f' data-link-label="View on Tumblr"'
         )
     label = html.escape(name, quote=True)
+    cls = ' class="is-bw"' if _is_bw(stem, base) else ''
     return (
-        f'      <figure tabindex="0" role="button" '
+        f'      <figure{cls} tabindex="0" role="button" '
         f'aria-label="View {label} full screen"{attrs}>{pic}</figure>'
     )
 
