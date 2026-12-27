@@ -15,6 +15,7 @@
   var current=0, lastFlash=0;
   var degEl=document.getElementById('deg'), bubble=document.getElementById('bubble'),
       stateEl=document.getElementById('state'), logEl=document.getElementById('log');
+  var degYEl=document.getElementById('degY');
   function setCurrent(i){ figs[current].classList.remove('current'); current=Math.max(0,Math.min(FRAMES.length-1,i)); figs[current].classList.add('current'); }
   setCurrent(0);
   function flash(i,why){
@@ -34,6 +35,7 @@
     var clamped=Math.max(-30,Math.min(30,rx));
     bubble.style.left=(50+clamped/30*46)+'%';
     degEl.textContent=Math.round(rx)+'°';
+    if(degYEl) degYEl.textContent=Math.round(ry)+'°';
     grid.style.setProperty('--px',Math.max(-6,Math.min(6,rx/12*6)).toFixed(1)+'px');
     grid.style.setProperty('--py',Math.max(-6,Math.min(6,ry/12*6)).toFixed(1)+'px');
     var now=Date.now(), c=current%COLS, r=Math.floor(current/COLS);
@@ -66,7 +68,10 @@
     if(smG===null){ smG=e.gamma; smB=e.beta; }
     smG=smG*0.8+e.gamma*0.2; smB=smB*0.8+e.beta*0.2;
     if(base===null) return;
-    drive(smG-base.g, smB-base.b);
+    var rx=smG-base.g, ry=smB-base.b;
+    var ang=(screen.orientation&&screen.orientation.angle)||0;
+    if(Math.abs(ang)===90){ var t=rx; rx=ry*(ang>0?1:-1); ry=-t*(ang>0?1:-1); }
+    drive(rx,ry);
   });
   document.getElementById('tiltBtn').addEventListener('click',function(){
     function grant(){ base={g:smG||0,b:smB||0};
