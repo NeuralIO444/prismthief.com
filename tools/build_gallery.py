@@ -68,7 +68,7 @@ GALLERY_PAGE = os.path.join(ROOT, "selected.html")
 DRAW_DIR = os.path.join(ROOT, "draw")
 DRAW_DATA = os.path.join(ROOT, "draw.json")
 PROTECTED = {"after-hours", "avatar", "avatar-eyes", "avatar-blink",
-             "avatar-wink"}  # hero + avatar frames are not gallery photos
+             "avatar-wink", "avatar-spin"}  # hero + avatar frames are not gallery photos
 
 
 TODAY = datetime.date.today().isoformat()

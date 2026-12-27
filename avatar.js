@@ -1,5 +1,6 @@
 // Prism Thief — the About page avatar: eyes that follow the pointer,
-// a wink on click, and a blink at random intervals (Matt, 2026-12-27).
+// a head spin on click with a wink when he lands, and a blink at
+// random intervals (Matt, 2026-12-27).
 //
 // The face is layered: a pupil-less base image (images/avatar-eyes.*),
 // two pupil elements that slide inside the lenses, and two full-face
@@ -7,8 +8,14 @@
 // swap in for a blink or a wink. Pupil travel is capped as a fraction
 // of the face's size, so the pupils can never cross the glasses frames.
 //
-// With prefers-reduced-motion the follow, blink, and idle glance stay
-// off; the click wink remains, since the visitor asked for it directly.
+// The spin is Matt's turntable video as a 22-frame sprite
+// (images/avatar-spin.webp, 6 by 4), stepped at the video's own 25fps.
+// The sprite starts and ends on the front frame, so the layered face
+// hands over cleanly; the wink fires the moment he lands.
+//
+// With prefers-reduced-motion the follow, blink, idle glance, and spin
+// stay off; the click wink remains, since the visitor asked for it
+// directly.
 (function () {
   var face = document.querySelector('.avatar-face');
   if (!face) return;
@@ -40,7 +47,35 @@
     }, ms);
   }
 
-  face.addEventListener('click', function () { shade('wink-on', 300); });
+  var spinEl = face.querySelector('.avatar-spin');
+  var SPIN_FRAMES = 22, SPIN_COLS = 6, SPIN_ROWS = 4;
+  function spinPos(i) {
+    var c = i % SPIN_COLS, r = Math.floor(i / SPIN_COLS);
+    return (c / (SPIN_COLS - 1) * 100) + '% ' + (r / (SPIN_ROWS - 1) * 100) + '%';
+  }
+  function spin() {
+    if (busy || !spinEl) { shade('wink-on', 300); return; }
+    busy = true;
+    var i = 0;
+    spinEl.style.backgroundPosition = spinPos(0);
+    face.classList.add('spin-on');
+    var iv = setInterval(function () {
+      i++;
+      if (i >= SPIN_FRAMES) {
+        clearInterval(iv);
+        face.classList.remove('spin-on');
+        busy = false;
+        shade('wink-on', 300);
+        return;
+      }
+      spinEl.style.backgroundPosition = spinPos(i);
+    }, 40);
+  }
+
+  face.addEventListener('click', function () {
+    if (reduced) { shade('wink-on', 300); return; }
+    spin();
+  });
 
   if (reduced) return;
 

@@ -377,6 +377,18 @@ a { color: var(--text); }
 .avatar-face.wink-on .shade-wink { opacity: 1; }
 .avatar-face.blink-on .avatar-pupil,
 .avatar-face.wink-on .avatar-pupil { opacity: 0; }
+/* The head spin (avatar.js, Matt, 2026-12-27): a 22-frame sprite of
+   his turntable video, stepped by script while .spin-on holds. The
+   sprite starts and ends on the front frame, so the layered face
+   hands over and takes back without a jump cut. */
+.avatar-spin {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background-image: url(images/avatar-spin.webp);
+  background-size: 600% 400%; background-repeat: no-repeat;
+  background-position: 0% 0%; opacity: 0;
+}
+.avatar-face.spin-on .avatar-spin { opacity: 1; }
+.avatar-face.spin-on .avatar-pupil { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .avatar-pupil { transition: none; }
 }
