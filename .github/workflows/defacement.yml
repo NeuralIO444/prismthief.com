@@ -4,9 +4,16 @@ name: Defacement watch
 # at this head. On match the run is green and silent. On mismatch it
 # re-checks after a pause (Pages deploys can lag a fresh push) and only
 # then opens one issue and fails the run.
+#
+# Deploy self-check (Matt, 2026-12-26): the same comparison also runs
+# after every push to main, once the Pages deploy has had time to land,
+# so a drifted or half-landed deploy surfaces in minutes, not at the
+# next daily run.
 on:
   schedule:
     - cron: "23 15 * * *"
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -21,6 +28,9 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: Wait for the Pages deploy (push runs only)
+        if: github.event_name == 'push'
+        run: sleep 150
       - name: Compare live site against the manifest
         id: check
         run: |

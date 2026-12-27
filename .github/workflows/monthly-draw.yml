@@ -1,0 +1,58 @@
+name: Monthly Work draw
+
+# The wall rotates itself (Matt, 2026-12-26: "give the site independence").
+# On the 1st of each month this workflow runs tools/draw.py in the repo:
+# it archives the outgoing month to Previous Walls, draws the new month
+# from the Tumblr RSS, refreshes the feed, restamps the manifest, passes
+# the same quality gates as every other build, and commits as the bot.
+# 17:07 UTC is ~9:07 AM Pacific. Nothing here depends on any outside
+# agent or scheduler being awake.
+
+on:
+  schedule:
+    - cron: "7 17 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: monthly-draw
+  cancel-in-progress: false
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run the monthly draw
+        run: python tools/draw.py
+      - name: Restamp the manifest
+        run: python tools/make_manifest.py
+      - name: Quality gates (a failed check means nothing is committed)
+        run: |
+          python tools/check_site.py
+          python tools/check_budgets.py
+      - name: Commit the new wall
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          # Stage only the paths the draw generates.
+          git add -- draw draw.json index.html feed.xml walls.html 'wall-*.html' images/walls site-manifest.json sw.js tools/draw_ledger.sqlite
+          # Refuse to auto-commit if anything outside that set changed.
+          unexpected=$(git status --porcelain | awk '{ code = substr($0, 1, 2); if (code == "??" || substr(code, 2, 1) != " ") print }')
+          if [ -n "$unexpected" ]; then
+            echo "Changes outside the draw outputs — refusing to auto-commit:"
+            echo "$unexpected"
+            exit 1
+          fi
+          if git diff --cached --quiet; then
+            echo "Wall already current — nothing to commit"
+          else
+            git commit -m "Monthly draw: $(date -u +'%B %Y') (scheduled workflow)"
+            git push
+          fi
