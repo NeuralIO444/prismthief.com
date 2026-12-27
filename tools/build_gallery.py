@@ -35,24 +35,27 @@ from xml.sax.saxutils import escape as xml_escape
 
 from PIL import Image, ImageDraw, ImageFont
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from furniture import _partial, _prefixed_partial  # noqa: F401
+from gallery_meta import (  # noqa: F401
+    alt_text, exif_data, format_exif, slugify, title_from_slug)
+from gallery_images import IMAGE_BUDGET, MAXW, _save_derivatives, make_og_card  # noqa: F401
+from gallery_pages import (  # noqa: F401
+    SITE, photodata_block, photo_page_html)
+from gallery_pages import wall_page_names as _wall_page_names
+from gallery_pages import write_sitemap as _write_sitemap
+
+
+def wall_page_names():
+    return _wall_page_names(ROOT)
+
+
+def write_sitemap(photos):
+    _write_sitemap(photos, PAGES, ROOT, TODAY)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_PARTIALS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "partials")
 
 
-def _partial(name):
-    """Shared furniture (SPEC SS10): the header and footer live once in
-    tools/partials/; every generator stamps from there."""
-    with open(os.path.join(_PARTIALS, name), encoding="utf-8") as fh:
-        return fh.read()
-
-
-def _prefixed_partial(name):
-    """The partial with its relative links stepped up one directory —
-    photo pages live in photo/. Absolute URLs are never prefixed."""
-    block = _partial(name)
-    block = re.sub(r'href="(?!https?:)', 'href="../', block)
-    block = re.sub(r'src="(?!https?:)', 'src="../', block)
-    return block
 PHOTOS = os.path.join(ROOT, "photos")
 IMAGES = os.path.join(ROOT, "images")
 PHOTO_PAGES = os.path.join(ROOT, "photo")
@@ -64,34 +67,9 @@ INDEX = os.path.join(ROOT, "index.html")
 GALLERY_PAGE = os.path.join(ROOT, "selected.html")
 DRAW_DIR = os.path.join(ROOT, "draw")
 DRAW_DATA = os.path.join(ROOT, "draw.json")
-SITE = "https://www.prismthief.com"
 PROTECTED = {"after-hours", "avatar"}  # hero + avatar are not gallery photos
-MAXW = 1600
-IMAGE_BUDGET = 500_000  # bytes per derivative; mirrors check_site.IMAGE_BUDGET
 
 
-def _save_derivatives(img, slug):
-    """Save the jpg/webp/avif derivatives, stepping the width down
-    until each one fits the per-image budget (the draw wall got the
-    same law in #38). A big square frame of B&W grain — Pratt for
-    Mayor at 1600x1600 — otherwise rebuilds over budget and fails the
-    gallery gate on any full rebuild. In-budget frames are untouched:
-    they save once, at full size, exactly as before. Returns the final
-    image so the recorded dimensions are the shipped ones."""
-    base = img
-    while True:
-        paths = [os.path.join(IMAGES, slug + ext)
-                 for ext in (".jpg", ".webp", ".avif")]
-        img.save(paths[0], quality=85)
-        img.save(paths[1], "WEBP", quality=82)
-        img.save(paths[2], "AVIF", quality=70)
-        if all(os.path.getsize(p) <= IMAGE_BUDGET for p in paths) \
-                or img.width <= 640:
-            return img
-        w = int(img.width * 0.88)
-        img = base.resize(
-            (w, round(base.height * w / base.width)), Image.LANCZOS
-        )
 TODAY = datetime.date.today().isoformat()
 
 # Canonical registry of the hand-written root pages: (filename, sitemap
@@ -117,178 +95,8 @@ PAGES = [
 CORE_ASSETS = ["styles.css", "script.js", "contact.js", "manifest.webmanifest"]
 
 
-def slugify(name):
-    base = os.path.splitext(os.path.basename(name))[0].lower()
-    return re.sub(r"[^a-z0-9]+", "-", base).strip("-")
-
-
-def title_from_slug(slug):
-    return slug.replace("-", " ").title()
-
-
 # Film stocks are surfaced only when a file's own description/comment tag
 # names one — the pipeline never guesses a stock from exposure data.
-_STOCK_RE = re.compile(
-    r"Kodak\s+(?:Portra|Ektar|Gold|ColorPlus|UltraMax|Tri-X|T-Max|Ektachrome)"
-    r"(?:\s*\d{2,4})?"
-    r"|(?:Portra|Ektar)\s*\d{3}"
-    r"|(?:Tri-X|T-Max)\s*\d{3}"
-    r"|Fuji(?:film)?\s*(?:Superia|Velvia|Provia|Acros|Neopan)?(?:\s*\d{2,4})?"
-    r"|Ilford\s+(?:HP5|Delta|FP4|Pan\s*F|XP2|SFX|Kentmere)"
-    r"(?:\s*(?:PLUS\s*)?\d{2,4})?"
-    r"|(?:HP5|Delta|FP4)(?:\s+PLUS)?\s*\d{2,4}"
-    r"|CineStill\s*\d{3}[A-Z]?"
-    r"|Fomapan\s*\d{2,3}|Kentmere\s*\d{3}|Lomography|Bergger|Adox",
-    re.I,
-)
-
-
-def _clean_tag(value):
-    if value is None:
-        return ""
-    if isinstance(value, bytes):
-        value = value.decode("utf-8", "ignore")
-    return re.sub(r"\s+", " ", str(value)).strip(" \x00")
-
-
-def _stock_from_text(*texts):
-    for text in texts:
-        if text:
-            m = _STOCK_RE.search(text)
-            if m:
-                return re.sub(r"\s+", " ", m.group(0)).strip()
-    return ""
-
-
-def exif_data(path):
-    """Structured EXIF for one source photo — only facts the file itself
-    carries. Returns {} when the photo has no usable EXIF."""
-    data = {}
-    try:
-        img = Image.open(path)
-        ex = img.getexif()
-        if not ex:
-            return data
-        model = _clean_tag(ex.get(272))
-        if model.upper().startswith("RICOH"):
-            model = "Ricoh" + model[5:]
-        if model:
-            data["camera"] = model
-        try:
-            ifd = ex.get_ifd(0x8769)
-        except Exception:
-            ifd = {}
-        lens = _clean_tag(ifd.get(0xA434))
-        lens_make = _clean_tag(ifd.get(0xA433))
-        if lens and lens.strip("-— ") and lens.lower() not in ("unknown", "n/a"):
-            if lens_make and not lens.lower().startswith(lens_make.lower()):
-                lens = f"{lens_make} {lens}"
-            data["lens"] = lens
-        try:
-            fnum = float(ifd.get(33437) or 0)
-        except (TypeError, ValueError):
-            fnum = 0
-        if fnum > 0:
-            data["aperture"] = f"f/{fnum:g}"
-        try:
-            expo = float(ifd.get(33434) or 0)
-        except (TypeError, ValueError):
-            expo = 0
-        if expo > 0:
-            data["shutter"] = f"1/{round(1 / expo)}" if expo < 1 else f"{expo:g}s"
-        try:
-            iso = int(ifd.get(34855) or 0)
-        except (TypeError, ValueError):
-            iso = 0
-        if iso > 0:
-            data["iso"] = iso
-        comment = ifd.get(0x9286)
-        if isinstance(comment, bytes):
-            comment = re.sub(
-                r"^(ASCII|UNICODE|JIS)\x00+", "", comment.decode("utf-8", "ignore")
-            )
-        stock = _stock_from_text(_clean_tag(ex.get(270)), _clean_tag(comment))
-        if stock:
-            data["stock"] = stock
-    except Exception:
-        return {}
-    return data
-
-
-def format_exif(data):
-    parts = []
-    for key in ("camera", "lens", "aperture", "shutter"):
-        if data.get(key):
-            parts.append(str(data[key]))
-    if data.get("iso"):
-        parts.append(f"ISO {data['iso']}")
-    if data.get("stock"):
-        parts.append(str(data["stock"]))
-    return " · ".join(parts)
-
-
-def alt_text(title, place, exif_line):
-    """Descriptive alt text built from the facts on record: the photo's
-    title, its place when gallery.json carries one, and its EXIF caption."""
-    alt = title
-    tail = ", ".join(x for x in (place, exif_line) if x)
-    if tail:
-        alt = f"{title} — {tail}"
-    return alt
-
-
-def _image_entry(p):
-    return (
-        "    <image:image>\n"
-        f"      <image:loc>{SITE}/images/{p['slug']}.jpg</image:loc>\n"
-        f"      <image:title>{xml_escape(p['title'])}</image:title>\n"
-        f"      <image:caption>{xml_escape(p['alt'])}</image:caption>\n"
-        "    </image:image>"
-    )
-
-
-def wall_page_names():
-    """Previous Walls archive pages on disk (wall-YYYY-MM.html), sorted.
-    They are generated by tools/walls.py, one per month, so they join
-    the sitemap and the sw.js CORE list by discovery rather than by a
-    registry line that would go stale every month."""
-    return sorted(
-        f for f in os.listdir(ROOT)
-        if re.fullmatch(r"wall-\d{4}-\d{2}\.html", f)
-    )
-
-
-def write_sitemap(photos):
-    # Static pages come from the PAGES registry (shared with the sw.js
-    # CORE list in bump_sw_version). The gallery URL (selected.html since
-    # issue #36) carries every photo's image entry; each photo page
-    # carries its own. prints/presets have no gallery images.
-    pages = [
-        ("" if name == "index.html" else name, pri,
-         photos if name == "selected.html" else [])
-        for name, pri in PAGES
-    ]
-    pages += [(name, "0.5", []) for name in wall_page_names()]
-    pages += [(f"photo/{p['slug']}.html", "0.6", [p]) for p in photos]
-    blocks = []
-    for path, pri, imgs in pages:
-        lines = [
-            "  <url>",
-            f"    <loc>{SITE}/{path}</loc>",
-            f"    <lastmod>{TODAY}</lastmod>",
-            f"    <priority>{pri}</priority>",
-        ]
-        lines += [_image_entry(p) for p in imgs]
-        lines.append("  </url>")
-        blocks.append("\n".join(lines))
-    xml = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
-        'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
-        + "\n".join(blocks)
-        + "\n</urlset>\n"
-    )
-    open(os.path.join(ROOT, "sitemap.xml"), "w").write(xml)
 
 
 def write_feed(photos):
@@ -299,147 +107,6 @@ def write_feed(photos):
     import feed as feed_module
 
     feed_module.write_feed(photos)
-
-
-def photodata_block(photos):
-    elements = []
-    for i, p in enumerate(photos, 1):
-        obj = {
-            "@type": "ImageObject",
-            "position": i,
-            "name": p["title"],
-            "contentUrl": f"{SITE}/images/{p['slug']}.jpg",
-            "width": p["w"],
-            "height": p["h"],
-            "creditText": "Matt Ciaglia",
-            "creator": {"@type": "Person", "name": "Matt Ciaglia"},
-        }
-        if p["exif_line"]:
-            obj["description"] = p["exif_line"]
-        elements.append(obj)
-    doc = {
-        "@context": "https://schema.org",
-        "@type": "ItemList",
-        "name": "Prism Thief — Selected Work",
-        "itemListElement": elements,
-    }
-    return (
-        "<!-- PHOTODATA:START -->\n"
-        '<script type="application/ld+json">\n'
-        + json.dumps(doc, indent=2)
-        + "\n</script>\n<!-- PHOTODATA:END -->"
-    )
-
-
-def photo_page_html(p, prev, nxt):
-    slug = p["slug"]
-    title = html.escape(p["title"])
-    desc_bits = [f"{p['title']} — a Los Angeles street photograph by Matt Ciaglia (Prism Thief)."]
-    if p.get("place"):
-        desc_bits.append(p["place"] + ".")
-    if p["exif_line"]:
-        desc_bits.append(p["exif_line"] + ".")
-    desc = html.escape(" ".join(desc_bits), quote=True)
-    obj = {
-        "@context": "https://schema.org",
-        "@type": "ImageObject",
-        "name": p["title"],
-        "contentUrl": f"{SITE}/images/{slug}.jpg",
-        "url": f"{SITE}/photo/{slug}.html",
-        "width": p["w"],
-        "height": p["h"],
-        "creditText": "Matt Ciaglia",
-        "creator": {"@type": "Person", "name": "Matt Ciaglia"},
-    }
-    if p["exif_line"]:
-        obj["description"] = p["exif_line"]
-    if p.get("place"):
-        obj["contentLocation"] = p["place"]
-    ld = json.dumps(obj, indent=2)
-    place = (
-        f'\n        <span class="photo-place">{html.escape(p["place"])}</span>'
-        if p.get("place")
-        else ""
-    )
-    small = (
-        f'\n        <small class="exif">{html.escape(p["exif_line"])}</small>'
-        if p["exif_line"]
-        else ""
-    )
-    story = (
-        f'\n    <p class="photo-story">{html.escape(p["story"])}</p>'
-        if p.get("story")
-        else ""
-    )
-    prev_link = (
-        f'<a rel="prev" href="{prev["slug"]}.html">← {html.escape(prev["title"])}</a>'
-        if prev
-        else "<span></span>"
-    )
-    next_link = (
-        f'<a rel="next" href="{nxt["slug"]}.html">{html.escape(nxt["title"])} →</a>'
-        if nxt
-        else "<span></span>"
-    )
-    header = _prefixed_partial("header.html")
-    footer = _prefixed_partial("footer.html")
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://prismthief-web.goatcounter.com; font-src 'self'; connect-src 'self' https://prismthief-web.goatcounter.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} — Prism Thief · Matt Ciaglia</title>
-<meta name="description" content="{desc}">
-<link rel="canonical" href="{SITE}/photo/{slug}.html">
-<meta name="theme-color" content="#0c0c0c">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<meta property="og:title" content="{title} — Prism Thief">
-<meta property="og:description" content="{desc}">
-<meta property="og:type" content="article">
-<meta property="og:url" content="{SITE}/photo/{slug}.html">
-<meta property="og:image" content="{SITE}/images/og/{slug}.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{title} — Prism Thief">
-<meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="{SITE}/images/og/{slug}.jpg">
-<link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="alternate" type="application/rss+xml" title="Prism Thief" href="../feed.xml">
-<link rel="stylesheet" href="../styles.css">
-<script type="application/ld+json">
-{ld}
-</script>
-</head>
-<body>
-
-{header}
-
-<main>
-  <section class="section photo-page">
-    <p class="back-link"><a href="../selected.html">← Selected Works</a></p>
-    <figure class="photo-full">
-      <picture><source srcset="../images/{slug}.avif" type="image/avif"><source srcset="../images/{slug}.webp" type="image/webp"><img src="../images/{slug}.jpg" width="{p['w']}" height="{p['h']}" alt="{html.escape(p['alt'], quote=True)}"></picture>
-      <figcaption>
-        <span class="photo-title">{title}</span>{place}{small}
-      </figcaption>
-    </figure>{story}
-    <nav class="photo-nav">
-      {prev_link}
-      {next_link}
-    </nav>
-    <p class="fineprint">This photograph is available as a <a href="../selected.html#prints">print</a>.</p>
-  </section>
-</main>
-
-{footer}
-
-<script data-goatcounter="https://prismthief-web.goatcounter.com/count" async src="../count.js"></script>
-</body>
-</html>
-"""
 
 
 def write_photo_pages(photos):
@@ -453,70 +120,6 @@ def write_photo_pages(photos):
     for f in os.listdir(PHOTO_PAGES):
         if f.endswith(".html") and f not in live:
             os.remove(os.path.join(PHOTO_PAGES, f))
-
-
-_FONT_CANDIDATES = {
-    "bold": (
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-    ),
-    "mono": (
-        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf",
-        "/usr/share/fonts/truetype/inconsolata/Inconsolata.otf",
-    ),
-}
-
-
-def _font(kind, size):
-    for path in _FONT_CANDIDATES[kind]:
-        if os.path.exists(path):
-            try:
-                return ImageFont.truetype(path, size)
-            except Exception:
-                continue
-    try:
-        return ImageFont.load_default(size=size)
-    except TypeError:
-        return ImageFont.load_default()
-
-
-def _fit_font(draw, text, kind, start, floor, max_width):
-    size = start
-    while size > floor:
-        font = _font(kind, size)
-        if draw.textlength(text, font=font) <= max_width:
-            return font
-        size -= 4
-    return _font(kind, floor)
-
-
-def make_og_card(src_img, title, sub, out_path):
-    """1200x630 share card: the photo full-bleed, a dark gradient rising
-    from the bottom edge, the title in the site's heavy sans and a mono
-    byline — the styles.css treatment (near-black, #f2f2f2 type) as closely
-    as Pillow allows."""
-    W, H = 1200, 630
-    img = src_img.convert("RGB")
-    scale = max(W / img.width, H / img.height)
-    img = img.resize(
-        (round(img.width * scale), round(img.height * scale)), Image.LANCZOS
-    )
-    x = (img.width - W) // 2
-    y = (img.height - H) // 2
-    img = img.crop((x, y, x + W, y + H))
-    band_h = 250
-    ramp = Image.new("L", (1, band_h))
-    for i in range(band_h):
-        ramp.putpixel((0, i), int(205 * (i / band_h) ** 1.5))
-    img.paste(Image.new("RGB", (W, band_h), (0, 0, 0)), (0, H - band_h),
-              ramp.resize((W, band_h)))
-    draw = ImageDraw.Draw(img)
-    title_font = _fit_font(draw, title, "bold", 68, 28, W - 96)
-    draw.text((48, H - 152), title, font=title_font, fill=(242, 242, 242))
-    sub_font = _fit_font(draw, sub, "mono", 25, 16, W - 96)
-    draw.text((50, H - 76), sub, font=sub_font, fill=(198, 198, 198))
-    img.save(out_path, quality=82)
 
 
 def write_og_cards(photos):
@@ -678,7 +281,7 @@ def main():
             img = img.resize(
                 (MAXW, round(img.height * MAXW / img.width)), Image.LANCZOS
             )
-        img = _save_derivatives(img, slug)
+        img = _save_derivatives(img, slug, IMAGES)
         exif = exif_data(src)
         line = format_exif(exif)
         if exif:

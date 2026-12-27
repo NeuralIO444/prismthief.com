@@ -214,3 +214,9 @@ footer: edit the partial, run build_pages.py, let the generators
 rebuild, and push — check_site.py compares every served copy against
 the partials and fails on any drift. 404.html is standalone and
 carries neither.
+
+The pipeline itself is modular: tools/furniture.py (the partials),
+tools/gallery_meta.py (slugs, EXIF, alt text), tools/gallery_images.py
+(derivatives, OG cards), and tools/gallery_pages.py (photo pages,
+sitemap) are libraries; tools/build_gallery.py is the orchestrator
+that wires them together.

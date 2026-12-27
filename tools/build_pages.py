@@ -18,6 +18,7 @@ tools/check_site.py fails CI if a page ever drifts from the partials.
 """
 import glob
 import os
+import sys
 import re
 import sys
 
@@ -27,10 +28,11 @@ HEADER_RE = re.compile(r'<header class="site-head">.*?</header>', re.S)
 FOOTER_RE = re.compile(r"<footer>.*?</footer>", re.S)
 GENERATED = ("walls.html",)  # owned by tools/walls.py
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from furniture import _partial  # noqa: E402
 
-def _partial(name):
-    with open(os.path.join(PARTIALS, name), encoding="utf-8") as fh:
-        return fh.read()
+
+
 
 
 def _index_variant(header):

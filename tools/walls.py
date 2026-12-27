@@ -63,14 +63,9 @@ _HEAD = """<!DOCTYPE html>
 """
 
 
-_PARTIALS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "partials")
-
-
-def _partial(name):
-    """Shared furniture (SPEC SS10): the header and footer live once in
-    tools/partials/; every generator stamps from there."""
-    with open(os.path.join(_PARTIALS, name), encoding="utf-8") as fh:
-        return fh.read()
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from furniture import _partial  # noqa: F401  (SPEC SS10 single source)
 
 _HEADER = _partial("header.html") + "\n\n"
 
