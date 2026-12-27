@@ -55,10 +55,20 @@ CHANNEL_TOLERANCE = 16
 FLAG_FRACTION = 0.005
 
 
+def _css_route(route):
+    """Append the freeze rules to the site's own stylesheet in flight.
+
+    add_style_tag is refused by the site's CSP (style-src 'self'), so
+    the freeze CSS rides inside styles.css itself — same origin, fully
+    legal, and exactly as specific as the real cascade.
+    """
+    resp = route.fetch()
+    route.fulfill(response=resp, body=resp.text() + "\n" + FREEZE_CSS)
+
+
 def shoot(page, name, url, scroll_target, mask_draw, vp_name, width, height):
     page.set_viewport_size({"width": width, "height": height})
     page.goto(SITE + url, wait_until="networkidle")
-    page.add_style_tag(content=FREEZE_CSS)
     page.evaluate(FREEZE_JS)
     if scroll_target:
         page.eval_on_selector(
@@ -127,6 +137,7 @@ def main(argv):
             "--force-color-profile=srgb", "--disable-lcd-text",
         ])
         page = browser.new_page()
+        page.route("**/styles.css", _css_route)
         for name, url, scroll_target, mask_draw in PAGES:
             for vp_name, w, h in VIEWPORTS:
                 shot = shoot(page, name, url, scroll_target, mask_draw,
