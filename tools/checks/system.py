@@ -257,3 +257,19 @@ def check_manifest_sync():
         if recorded.get(rel) != current.get(rel):
             fail(f"site-manifest.json out of sync for {rel} — "
                  "run python tools/make_manifest.py")
+
+def check_js_bundle():
+    """script.js is a bundle of the js/ modules (tools/build_js.py);
+    it must equal their concatenation exactly, so an edit to a module
+    that was never rebuilt — or a hand edit to the bundle — fails."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "build_js", os.path.join(ROOT, "tools", "build_js.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    path = os.path.join(ROOT, "script.js")
+    current = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+    if current != mod.bundle(ROOT):
+        fail("script.js: bundle differs from the js/ modules "
+             "(rebuild with python tools/build_js.py)")
+

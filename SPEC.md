@@ -220,3 +220,8 @@ tools/gallery_meta.py (slugs, EXIF, alt text), tools/gallery_images.py
 (derivatives, OG cards), and tools/gallery_pages.py (photo pages,
 sitemap) are libraries; tools/build_gallery.py is the orchestrator
 that wires them together.
+The checks are a package the same way (tools/checks/: common,
+content, images, system; tools/check_site.py is the runner), and
+script.js is a bundle: its behaviours live as modules in js/ and
+tools/build_js.py concatenates them — check_site.py fails if the
+bundle and the modules ever drift apart.

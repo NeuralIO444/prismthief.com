@@ -18,7 +18,7 @@ from checks.images import (  # noqa: E402
     check_sitemap_images)
 from checks.system import (  # noqa: E402
     check_manifest_sync, check_page_registry, check_prices, check_security,
-    check_shared_blocks, check_sw_stamp)
+    check_js_bundle, check_shared_blocks, check_sw_stamp)
 
 
 def main():
@@ -35,6 +35,7 @@ def main():
     check_shared_blocks()
     check_page_registry()
     check_sw_stamp()
+    check_js_bundle()
     check_prices()
     check_no_plaintext_email()
     check_manifest_sync()
