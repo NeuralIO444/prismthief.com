@@ -42,7 +42,8 @@ FREEZE_CSS = """
 * { animation-duration: 0s !important; animation-delay: 0s !important;
     transition-duration: 0s !important; transition-delay: 0s !important; }
 .brand-icon { visibility: hidden !important; }
-html { scrollbar-width: none; } ::-webkit-scrollbar { display: none; }
+html { scrollbar-width: none; scroll-behavior: auto !important; }
+::-webkit-scrollbar { display: none; }
 """
 FREEZE_JS = """
 // Stop every page timer (strip rotation, linger) so the shot is frozen.
@@ -71,9 +72,15 @@ def shoot(page, name, url, scroll_target, mask_draw, vp_name, width, height):
     page.goto(SITE + url, wait_until="networkidle")
     page.evaluate(FREEZE_JS)
     if scroll_target:
-        page.eval_on_selector(
-            scroll_target, "el => el.scrollIntoView({block: 'start'})")
-    page.wait_for_timeout(350)
+        # Scroll by number, not scrollIntoView: the site's smooth-scroll
+        # made the resting offset vary between runs and false-flagged
+        # the print block (first proof run, issue #62 — 8 of 10 shots
+        # were byte-identical; only the scrolled shots moved).
+        top = page.eval_on_selector(
+            scroll_target,
+            "el => el.getBoundingClientRect().top + window.scrollY")
+        page.evaluate(f"window.scrollTo(0, {int(top)})")
+    page.wait_for_timeout(500)
     draw_box = None
     if mask_draw:
         box = page.evaluate("""() => {
