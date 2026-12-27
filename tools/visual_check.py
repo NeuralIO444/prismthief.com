@@ -72,14 +72,18 @@ def shoot(page, name, url, scroll_target, mask_draw, vp_name, width, height):
     page.goto(SITE + url, wait_until="networkidle")
     page.evaluate(FREEZE_JS)
     if scroll_target:
-        # Scroll by number, not scrollIntoView: the site's smooth-scroll
-        # made the resting offset vary between runs and false-flagged
-        # the print block (first proof run, issue #62 — 8 of 10 shots
-        # were byte-identical; only the scrolled shots moved).
+        # Capture the element itself, not the scrolled viewport: smooth
+        # scroll and mobile scroll-anchoring both made the resting
+        # viewport vary between runs (issues #62, #63), while an
+        # element-box capture is scroll-independent.
         top = page.eval_on_selector(
             scroll_target,
             "el => el.getBoundingClientRect().top + window.scrollY")
         page.evaluate(f"window.scrollTo(0, {int(top)})")
+        page.wait_for_timeout(500)
+        shot = os.path.join(OUT_DIR, f"{name}-{vp_name}.png")
+        page.locator(scroll_target).screenshot(path=shot)
+        return shot
     page.wait_for_timeout(500)
     draw_box = None
     if mask_draw:
