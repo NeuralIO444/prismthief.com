@@ -465,7 +465,7 @@ def regenerate_index(frames, month_label, next_swap_label, month_key):
         "    </div>\n"
         f'    <p class="draw-new" hidden>New wall for {month_name}</p>\n'
         '    <p class="draw-walls"><a href="walls.html">Previous walls</a></p>\n'
-        '    <div class="draw-grid">\n'
+        '    <div class="draw-grid" data-tilt>\n'
         + figures
         + "\n    </div>\n"
         "    <!-- DRAW:END -->"

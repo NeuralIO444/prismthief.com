@@ -730,6 +730,25 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   .draw-grid figure:hover img, .draw-grid figure:focus-within img { animation: none; }
 }
+/* Touch motion (SPEC §11, Matt, 2026-12-27): on touch devices tilt.js
+   steers an outlined look across the Work draw wall and the Selected
+   Works grid, firing the §8 flash on every landing and on settle. The
+   .go class is the script-fired twin of the hover rules above, so both
+   grids flash identically whether a mouse or a gyroscope asks. The
+   control row renders only when tilt.js activates (touch-primary and
+   no reduced-motion); desktop never sees it. Parallax rides the --tx
+   and --ty variables tilt.js sets on the grid, a few px at most. */
+.tilt-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+.tilt-controls[hidden] { display: none; }
+.tilt-note { width: 100%; font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+[data-tilt] figure.tilt-current { outline: 2px solid var(--text); outline-offset: 2px; }
+.draw-grid figure.go.is-bw img { animation: print-flash-img 0.48s linear 1; }
+.draw-grid figure.go:not(.is-bw) img { animation: draw-flash-color 0.48s linear 1; }
+.grid figure.go img { animation: print-flash-img 0.48s linear 1; }
+body.tilt-ready [data-tilt] img { transform: scale(1.07) translate(var(--tx, 0px), var(--ty, 0px)); }
+@media (prefers-reduced-motion: reduce) {
+  .draw-grid figure.go img, .grid figure.go img { animation: none; }
+}
 .grid figcaption small { display: block; margin-top: 2px; font-size: 11px; opacity: 0.75; letter-spacing: 0.03em; }
 .grid figcaption small.exif, .lightbox p .exif, .photo-full figcaption small.exif { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
 .lightbox p .exif { display: block; margin-top: 3px; font-size: 12px; }

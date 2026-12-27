@@ -298,7 +298,13 @@
     <h2>Selected Works</h2>
     <p class="section-note">From the ongoing body of work, <em>Superbanalism</em> — the ordinary corners of the city most people drive past. These are the photographs available as <a href="#prints">prints</a>.</p>
     <p class="seq-entry"><button class="seq-open" id="sequence-open" type="button">View as a sequence</button> <span class="seq-hint">Full screen, one frame at a time — arrow keys or swipe, Esc to return.</span></p>
-    <div class="grid">
+    <div class="tilt-controls" data-tilt-controls hidden>
+      <button type="button" class="btn btn-primary btn-sm" data-tilt-on>Tilt to play with the light</button>
+      <button type="button" class="btn btn-quiet btn-sm" data-tilt-toggle aria-pressed="true">Motion on</button>
+      <button type="button" class="btn btn-quiet btn-sm" data-tilt-centre>Re-centre</button>
+      <p class="tilt-note">Uses motion sensors on this page only. Nothing is recorded or sent anywhere.</p>
+    </div>
+    <div class="grid" data-tilt>
       <!-- GALLERY:START -->
       <figure tabindex="0" role="button" aria-label="View Concrete Geometry full screen" data-key="concrete-geometry" data-name="Concrete Geometry" data-link="photo/concrete-geometry.html" data-link-label="View photo page"><picture><source srcset="images/concrete-geometry.avif" type="image/avif"><source srcset="images/concrete-geometry.webp" type="image/webp"><img src="images/concrete-geometry.jpg" width="1133" height="755" loading="lazy" alt="Concrete Geometry"></picture><figcaption><a class="photo-link" href="photo/concrete-geometry.html">Concrete Geometry</a></figcaption><a class="print-btn" href="photo/concrete-geometry.html">PRINT</a></figure>
       <figure tabindex="0" role="button" aria-label="View Waiting on the Arrow full screen" data-key="waiting-on-the-arrow" data-name="Waiting on the Arrow" data-link="photo/waiting-on-the-arrow.html" data-link-label="View photo page"><picture><source srcset="images/waiting-on-the-arrow.avif" type="image/avif"><source srcset="images/waiting-on-the-arrow.webp" type="image/webp"><img src="images/waiting-on-the-arrow.jpg" width="1097" height="731" loading="lazy" alt="Waiting on the Arrow"></picture><figcaption><a class="photo-link" href="photo/waiting-on-the-arrow.html">Waiting on the Arrow</a></figcaption><a class="print-btn" href="photo/waiting-on-the-arrow.html">PRINT</a></figure>
@@ -347,6 +353,7 @@
 
 <script src="contact.js"></script>
 <script src="script.js"></script>
+<script src="tilt.js" defer></script>
 <script data-goatcounter="https://prismthief-web.goatcounter.com/count" async src="count.js"></script>
 </body>
 </html>

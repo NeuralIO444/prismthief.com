@@ -225,3 +225,44 @@ content, images, system; tools/check_site.py is the runner), and
 script.js is a bundle: its behaviours live as modules in js/ and
 tools/build_js.py concatenates them — check_site.py fails if the
 bundle and the modules ever drift apart.
+
+## 11. Touch motion (the hybrid)
+
+Ruled by Matt, 2026-12-27, after the touch-motion research report.
+iPhone and iPad have no hover, so on touch-primary devices (CSS
+`hover: none` and `pointer: coarse`) the Work draw wall and the
+Selected Works grid run `tilt.js` (a standalone root script, the
+avatar.js pattern). Desktop behaviour is unchanged in every detail.
+
+- A control row appears above the grid, touch devices only: a Primary
+  button "Tilt to play with the light", a Quiet Motion on/off toggle,
+  and a Quiet Re-centre button, with the line "Uses motion sensors on
+  this page only. Nothing is recorded or sent anywhere." The button's
+  tap is the user gesture iOS requires; both permission requests fire
+  from it. Denial is silent and final for the visit: no re-prompt.
+- Calibration is the grant moment: however the visitor is holding the
+  device when they allow motion is level. Re-centre re-baselines.
+  Readings are low-pass smoothed; landscape swaps the axes so steering
+  follows the screen.
+- Steering: tilt past 11 degrees steps the outlined look one frame in
+  that direction (four directions; re-arm at 8 degrees, 380 ms between
+  steps). Every landing fires the §8 flash on the new frame through
+  the `.go` class (the script-fired twin of the hover rules).
+  Settling back within 2.5 degrees of level and holding 300 ms after
+  an excursion fires the flash again. Frames parallax at most 5 px
+  against the tilt (scale 1.07 headroom on both grids, whose frames
+  are fixed-aspect with hidden overflow).
+- No permission (declined, unanswered, or no sensors): the ambient
+  fallback wanders the look to a neighbouring frame about every 7
+  seconds with the same flash, only while the grid is on screen, and
+  pauses for 15 seconds after any scroll or tap. Flash rate is capped
+  at one per 600 ms everywhere, far under the WCAG 2.3.1 limit of
+  three flashes per second.
+- Taps are never hijacked: a tap on a photo opens it, exactly as
+  before. `prefers-reduced-motion` disables the whole system,
+  controls included. The Motion off toggle is the WCAG 2.5.4 disable
+  control; Re-centre shares the same row.
+- The draw wall's `data-tilt` attribute is emitted by tools/draw.py's
+  template so the monthly rotation keeps it; the tilt control row in
+  index.html lives outside the DRAW markers for the same reason.
+  Previous Walls archive pages are out of scope for v1.

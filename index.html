@@ -61,6 +61,12 @@
   </section>
 
   <section id="work" class="section draw-section">
+    <div class="tilt-controls" data-tilt-controls hidden>
+      <button type="button" class="btn btn-primary btn-sm" data-tilt-on>Tilt to play with the light</button>
+      <button type="button" class="btn btn-quiet btn-sm" data-tilt-toggle aria-pressed="true">Motion on</button>
+      <button type="button" class="btn btn-quiet btn-sm" data-tilt-centre>Re-centre</button>
+      <p class="tilt-note">Uses motion sensors on this page only. Nothing is recorded or sent anywhere.</p>
+    </div>
     <!-- DRAW:START -->
     <div class="draw-line" data-draw-month="2026-12">
       <h2>Work — a rotating draw from the Tumblr archive</h2>
@@ -69,7 +75,7 @@
     </div>
     <p class="draw-new" hidden>New wall for December</p>
     <p class="draw-walls"><a href="walls.html">Previous walls</a></p>
-    <div class="draw-grid">
+    <div class="draw-grid" data-tilt>
       <figure tabindex="0" role="button" aria-label="View L.A. Snapz - First Photo Walk on Hollywood Walk of Fame full screen" data-key="c0434e7d86e73eeeebb336d569c17b72/c84157284c395edd-11" data-file="c84157284c395edd-11" data-name="L.A. Snapz - First Photo Walk on Hollywood Walk of Fame" data-date="June 1, 2026" data-pos="Photo 3 of 21" data-link="https://prismthief.tumblr.com/post/818352554521100288" data-link-label="View on Tumblr"><a href="https://prismthief.tumblr.com/post/818352554521100288" target="_blank" rel="noopener"><picture><source srcset="draw/c84157284c395edd-11.avif" type="image/avif"><source srcset="draw/c84157284c395edd-11.webp" type="image/webp"><img src="draw/c84157284c395edd-11.jpg" width="640" height="640" loading="lazy" alt="L.A. Snapz - First Photo Walk on Hollywood Walk of Fame. 6/1/2026 (photo 3 of 21)"></picture></a></figure>
       <figure tabindex="0" role="button" aria-label="View Puente Hills Mall - 02 full screen" data-key="d0c6a6855cf3f7fbab9fbfea9f94cac0/580134cc22c964ad-13" data-file="580134cc22c964ad-13" data-name="Puente Hills Mall - 02" data-date="June 13, 2026" data-pos="Photo 16 of 30" data-link="https://prismthief.tumblr.com/post/819411773371318272" data-link-label="View on Tumblr"><a href="https://prismthief.tumblr.com/post/819411773371318272" target="_blank" rel="noopener"><picture><source srcset="draw/580134cc22c964ad-13.avif" type="image/avif"><source srcset="draw/580134cc22c964ad-13.webp" type="image/webp"><img src="draw/580134cc22c964ad-13.jpg" width="640" height="426" loading="lazy" alt="Puente Hills Mall - 06/13/2026 - 02 (photo 16 of 30)"></picture></a></figure>
       <figure class="is-bw" tabindex="0" role="button" aria-label="View LA Snapz - Whittier and LA full screen" data-key="6598338f28e42eff4b22954be192e151/33a684102f30e76a-2b" data-file="33a684102f30e76a-2b" data-name="LA Snapz - Whittier and LA" data-date="April 23, 2026" data-pos="Photo 12 of 17" data-link="https://prismthief.tumblr.com/post/814918536899297280" data-link-label="View on Tumblr"><a href="https://prismthief.tumblr.com/post/814918536899297280" target="_blank" rel="noopener"><picture><source srcset="draw/33a684102f30e76a-2b.avif" type="image/avif"><source srcset="draw/33a684102f30e76a-2b.webp" type="image/webp"><img src="draw/33a684102f30e76a-2b.jpg" width="640" height="426" loading="lazy" alt="LA Snapz - 042326 - Whittier and LA (photo 12 of 17)"></picture></a></figure>
@@ -152,6 +158,7 @@
 
 <script src="contact.js"></script>
 <script src="script.js"></script>
+<script src="tilt.js" defer></script>
 <script data-goatcounter="https://prismthief-web.goatcounter.com/count" async src="count.js"></script>
 </body>
 </html>
