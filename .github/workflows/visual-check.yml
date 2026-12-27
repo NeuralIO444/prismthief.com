@@ -1,0 +1,104 @@
+name: Visual double-check
+
+# Specced 2026-12-25, built 2026-12-26 at Matt's ruling. After a deploy
+# that touches anything visible, screenshot the key pages of the live
+# site at desktop and phone widths and diff them against the approved
+# baselines in tools/visual-baseline/. Report only: a flag opens one
+# issue and uploads the shots; it never blocks a publish and never
+# moves the baseline. The baseline moves only when this workflow is
+# dispatched by hand with update_baseline — the clearance step.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "styles.css"
+      - "script.js"
+      - "contact.js"
+      - "*.html"
+      - "photo/**"
+      - "images/**"
+      - "draw/**"
+      - "tools/visual_check.py"
+      - ".github/workflows/visual-check.yml"
+  workflow_dispatch:
+    inputs:
+      update_baseline:
+        description: "Re-shoot and commit the baselines (a clearance)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: visual-check
+  cancel-in-progress: false
+
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-visual.txt
+      - run: playwright install --with-deps chromium
+      - name: Wait for the Pages deploy (push runs only)
+        if: github.event_name == 'push'
+        run: sleep 150
+      - name: Shoot and compare
+        id: visual
+        continue-on-error: true
+        run: |
+          if [ "${{ inputs.update_baseline }}" = "true" ]; then
+            python tools/visual_check.py --update-baseline
+          else
+            python tools/visual_check.py
+          fi
+      - name: Upload the shots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-check-${{ github.run_id }}
+          path: tools/visual-out/
+          retention-days: 30
+      - name: Commit new baselines (clearance runs only)
+        if: inputs.update_baseline == true && steps.visual.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -- tools/visual-baseline
+          if git diff --cached --quiet; then
+            echo "Baselines unchanged"
+          else
+            git commit -m "Visual check: baselines re-shot (clearance)"
+            git push
+          fi
+      - name: Open an issue on a flag (one open issue at a time)
+        if: inputs.update_baseline != true && steps.visual.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open_count=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "VISUAL in:title" --json number --jq 'length')
+          if [ "$open_count" = "0" ]; then
+            report=$(cat tools/visual-out/report.txt)
+            gh issue create --repo "$GITHUB_REPOSITORY" \
+              --title "VISUAL: live site differs from the approved baseline" \
+              --body "The visual double-check (.github/workflows/visual-check.yml) shot the live site after a deploy and one or more key pages differ from the approved baselines in tools/visual-baseline/.
+
+          \`\`\`
+          $report
+          \`\`\`
+
+          The current shots are on the run's artifacts: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+
+          If the change is intended, clear it by dispatching this workflow with update_baseline ticked. If it is breakage, fix forward; the baseline stays frozen either way until a clearance."
+          else
+            echo "A VISUAL issue is already open — not filing a duplicate."
+          fi
+      - name: Fail the run on a flag
+        if: inputs.update_baseline != true && steps.visual.outcome == 'failure'
+        run: exit 1
