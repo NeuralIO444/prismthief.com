@@ -357,6 +357,30 @@ a { color: var(--text); }
   margin-bottom: 18px;
 }
 
+/* The living avatar (avatar.js): pupil-less base, two pupils that
+   follow the pointer, and blink/wink shade frames on top. */
+.avatar-face { position: relative; overflow: hidden; background: #fff; cursor: pointer; }
+.avatar-face picture { position: absolute; inset: 0; display: block; }
+.avatar-face img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.avatar-pupil {
+  position: absolute; z-index: 2;
+  width: 3.3%; height: 5.9%;
+  background: #0a0a0a; border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: transform 0.18s ease-out;
+  pointer-events: none;
+}
+.avatar-pupil-l { left: 42.95%; top: 50.67%; }
+.avatar-pupil-r { left: 60.69%; top: 51.23%; }
+.avatar-shade { z-index: 3; opacity: 0; pointer-events: none; }
+.avatar-face.blink-on .shade-blink,
+.avatar-face.wink-on .shade-wink { opacity: 1; }
+.avatar-face.blink-on .avatar-pupil,
+.avatar-face.wink-on .avatar-pupil { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .avatar-pupil { transition: none; }
+}
+
 .about blockquote {
   max-width: 640px;
   margin-top: 26px;
