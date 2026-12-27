@@ -151,3 +151,30 @@ Components page). The classes live in `styles.css` under "Form system".
   or it doesn't ship, and the CSP `form-action` must be revisited in
   the open at that time. The reference pattern (commission inquiry)
   composes an email instead of posting to a backend.
+
+## 8. Flash system
+
+One flash everywhere, on one locked curve (Matt, 2026-12-25, tuned
+2026-12-26). The curve is 0.48s linear, intensity stops % → I: 0 → 0,
+8.3 → 1, 16.7 → 0.62, 25 → 0.42, 33.3 → 0.27, 41.7 → 0.17, 50 → 0.115,
+58.3 → 0.08, 66.7 → 0.052, 75 → 0.033, 83.3 → 0.02, 91.7 → 0.01,
+100 → 0. It fires once per hover entry (and on focus-within), never
+loops.
+
+- **Print flash** (`print-flash-img` / `print-flash-btn` in styles.css):
+  the Selected Works wall. The photo runs `invert(I)` with
+  `brightness(1 + 0.35·I)`; the PRINT button blooms white on the paired
+  button curve.
+- **Draw wall, black-and-white frames**: the same `print-flash-img`.
+  Frames are marked `class="is-bw"`; `tools/draw.py` measures each
+  frame's saturation when it builds a wall and marks it automatically,
+  so future walls (and their Previous Walls archives) sort themselves.
+- **Draw wall, color frames** (`draw-flash-color`): invert on the same
+  curve with Matt's Photoshop recipe over the negative — at intensity I:
+  `invert(I) hue-rotate(-32·I deg) brightness(1 + 0.35·I)
+  saturate(1 + 0.27·I)`. The hue swing is what lands the negative cyan
+  instead of raw magenta.
+- The draw wall's hover motion (image scale 1.03, soft shadow on the
+  figure) is separate and untouched; the flash runs on the image filter
+  so the two compose.
+- `prefers-reduced-motion`: no flash anywhere, instant states only.
