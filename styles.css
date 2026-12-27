@@ -680,25 +680,28 @@ footer {
   .grid figure:hover .print-btn, .print-btn:focus-visible, .grid figure:hover img, .grid figure:focus-within img { animation: none; }
 }
 /* Draw wall hover flash (Matt, 2026-12-26): black-and-white frames take the
-   Selected Works print flash; color frames take an exposure flash on the
-   same curve, brightness only, no negative. The hover scale and shadow on
-   .draw-grid figures are untouched and compose with the flash. */
+   Selected Works print flash. Color frames invert on the same curve, with
+   Matt's Photoshop recipe over the negative: hue -32, saturation +27,
+   lightness folded into the curve's brightness, so the negative lands
+   cyan instead of raw magenta. The hover scale and shadow on .draw-grid
+   figures are untouched and compose with the flash. */
 .draw-grid figure.is-bw:hover img, .draw-grid figure.is-bw:focus-within img { animation: print-flash-img 0.48s linear 1; }
 .draw-grid figure:not(.is-bw):hover img, .draw-grid figure:not(.is-bw):focus-within img { animation: draw-flash-color 0.48s linear 1; }
 @keyframes draw-flash-color {
-  0% { filter: brightness(1) saturate(1); }
-  8.3% { filter: brightness(1.5) saturate(.7); }
-  16.7% { filter: brightness(1.31) saturate(.814); }
-  25% { filter: brightness(1.21) saturate(.874); }
-  33.3% { filter: brightness(1.135) saturate(.919); }
-  41.7% { filter: brightness(1.085) saturate(.949); }
-  50% { filter: brightness(1.058) saturate(.966); }
-  58.3% { filter: brightness(1.04) saturate(.976); }
-  66.7% { filter: brightness(1.026) saturate(.984); }
-  75% { filter: brightness(1.017) saturate(.99); }
-  83.3% { filter: brightness(1.01) saturate(.994); }
-  91.7% { filter: brightness(1.005) saturate(.997); }
-  100% { filter: brightness(1) saturate(1); }
+  0% { filter: invert(0) hue-rotate(0deg) brightness(1) saturate(1.0); }
+  8.3% { filter: invert(1) hue-rotate(-32deg) brightness(1.35) saturate(1.27); }
+  16.7% { filter: invert(0.62) hue-rotate(-19.8deg) brightness(1.22) saturate(1.167); }
+  25% { filter: invert(0.42) hue-rotate(-13.4deg) brightness(1.15) saturate(1.113); }
+  33.3% { filter: invert(0.27) hue-rotate(-8.6deg) brightness(1.09) saturate(1.073); }
+  41.7% { filter: invert(0.17) hue-rotate(-5.4deg) brightness(1.06) saturate(1.046); }
+  50% { filter: invert(0.115) hue-rotate(-3.7deg) brightness(1.04) saturate(1.031); }
+  58.3% { filter: invert(0.08) hue-rotate(-2.6deg) brightness(1.03) saturate(1.022); }
+  66.7% { filter: invert(0.052) hue-rotate(-1.7deg) brightness(1.02) saturate(1.014); }
+  75% { filter: invert(0.033) hue-rotate(-1.1deg) brightness(1.01) saturate(1.009); }
+  83.3% { filter: invert(0.02) hue-rotate(-0.6deg) brightness(1.01) saturate(1.005); }
+  91.7% { filter: invert(0.01) hue-rotate(-0.3deg) brightness(1) saturate(1.003); }
+  100% { filter: invert(0) hue-rotate(0deg) brightness(1) saturate(1.0); }
+}
 }
 @media (prefers-reduced-motion: reduce) {
   .draw-grid figure:hover img, .draw-grid figure:focus-within img { animation: none; }
