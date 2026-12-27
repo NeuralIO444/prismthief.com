@@ -1,0 +1,121 @@
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Adobe XMP Core 7.0-c000 1.000000, 0000/00/00-00:00:00">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+    crs:PresetType="Normal"
+    crs:Cluster=""
+    crs:UUID="D9BEA10752704427B2DF1DCF3F4EE50D"
+    crs:SupportsAmount="False"
+    crs:SupportsColor="True"
+    crs:SupportsMonochrome="True"
+    crs:SupportsHighDynamicRange="True"
+    crs:SupportsNormalDynamicRange="True"
+    crs:SupportsSceneReferred="True"
+    crs:SupportsOutputReferred="True"
+    crs:CameraModelRestriction=""
+    crs:Copyright=""
+    crs:ContactInfo=""
+    crs:Version="15.4"
+    crs:ProcessVersion="15.4"
+    crs:CameraProfile="Adobe Color"
+    crs:WhiteBalance="Custom"
+    crs:HasSettings="True"
+    crs:HasCrop="False"
+    crs:AlreadyApplied="False"
+    crs:Temperature="+5600"
+    crs:Tint="+4"
+    crs:Exposure2012="+0.15"
+    crs:Contrast2012="-8"
+    crs:Highlights2012="-15"
+    crs:Shadows2012="+15"
+    crs:Whites2012="-8"
+    crs:Blacks2012="+10"
+    crs:Texture="+5"
+    crs:Clarity2012="-5"
+    crs:Dehaze="0"
+    crs:Vibrance="+14"
+    crs:Saturation="+5"
+    crs:ColorGradeShadowHue="195"
+    crs:ColorGradeShadowSat="12"
+    crs:ColorGradeShadowLum="0"
+    crs:ColorGradeMidtoneHue="0"
+    crs:ColorGradeMidtoneSat="0"
+    crs:ColorGradeMidtoneLum="0"
+    crs:ColorGradeHighlightHue="45"
+    crs:ColorGradeHighlightSat="10"
+    crs:ColorGradeHighlightLum="0"
+    crs:ColorGradeGlobalHue="0"
+    crs:ColorGradeGlobalSat="0"
+    crs:ColorGradeGlobalLum="0"
+    crs:ColorGradeBlending="60"
+    crs:ColorGradeBalance="0"
+    crs:GrainAmount="+25"
+    crs:GrainSize="+35"
+    crs:GrainFrequency="+45"
+    crs:PostCropVignetteAmount="0"
+    crs:PostCropVignetteMidpoint="60"
+    crs:PostCropVignetteFeather="80"
+    crs:PostCropVignetteRoundness="0"
+    crs:PostCropVignetteStyle="1"
+    crs:BlueHue="-10"
+    crs:BlueSaturation="+8"
+    crs:ShadowTint="0"
+    crs:HueAdjustmentRed="+0"
+    crs:SaturationAdjustmentRed="-5"
+    crs:LuminanceAdjustmentRed="+0"
+    crs:HueAdjustmentOrange="+0"
+    crs:SaturationAdjustmentOrange="+5"
+    crs:LuminanceAdjustmentOrange="+8"
+    crs:HueAdjustmentYellow="-10"
+    crs:SaturationAdjustmentYellow="-15"
+    crs:LuminanceAdjustmentYellow="+0"
+    crs:HueAdjustmentGreen="+15"
+    crs:SaturationAdjustmentGreen="-30"
+    crs:LuminanceAdjustmentGreen="-10"
+    crs:HueAdjustmentAqua="+0"
+    crs:SaturationAdjustmentAqua="-10"
+    crs:LuminanceAdjustmentAqua="+0"
+    crs:HueAdjustmentBlue="-8"
+    crs:SaturationAdjustmentBlue="-15"
+    crs:LuminanceAdjustmentBlue="-5"
+    crs:HueAdjustmentPurple="+0"
+    crs:SaturationAdjustmentPurple="-20"
+    crs:LuminanceAdjustmentPurple="+0"
+    crs:HueAdjustmentMagenta="+0"
+    crs:SaturationAdjustmentMagenta="-20"
+    crs:LuminanceAdjustmentMagenta="+0">
+   <crs:Name>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">Cold Open 50</rdf:li>
+    </rdf:Alt>
+   </crs:Name>
+   <crs:ShortName>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">Cold Open 50</rdf:li>
+    </rdf:Alt>
+   </crs:ShortName>
+   <crs:Group>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">PrismThief Film</rdf:li>
+    </rdf:Alt>
+   </crs:Group>
+   <crs:Description>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">Cold Open 50: cold-stored daylight cine colour, fine grain, a gentle vintage lift. Inspired by the Mr. Negative 50D stock. Built 2026-12-26. Adjust Exposure and White Balance per frame.</rdf:li>
+    </rdf:Alt>
+   </crs:Description>
+   <crs:ToneCurvePV2012>
+    <rdf:Seq>
+      <rdf:li>0, 31</rdf:li>
+      <rdf:li>64, 74</rdf:li>
+      <rdf:li>128, 128</rdf:li>
+      <rdf:li>192, 182</rdf:li>
+      <rdf:li>255, 255</rdf:li>
+    </rdf:Seq>
+   </crs:ToneCurvePV2012>
+   <crs:ToneCurvePV2012Red><rdf:Seq><rdf:li>0, 0</rdf:li><rdf:li>255, 255</rdf:li></rdf:Seq></crs:ToneCurvePV2012Red>
+   <crs:ToneCurvePV2012Green><rdf:Seq><rdf:li>0, 0</rdf:li><rdf:li>255, 255</rdf:li></rdf:Seq></crs:ToneCurvePV2012Green>
+   <crs:ToneCurvePV2012Blue><rdf:Seq><rdf:li>0, 0</rdf:li><rdf:li>255, 255</rdf:li></rdf:Seq></crs:ToneCurvePV2012Blue>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
