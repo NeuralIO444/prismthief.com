@@ -67,6 +67,31 @@ DRAW_DATA = os.path.join(ROOT, "draw.json")
 SITE = "https://www.prismthief.com"
 PROTECTED = {"after-hours", "avatar"}  # hero + avatar are not gallery photos
 MAXW = 1600
+IMAGE_BUDGET = 500_000  # bytes per derivative; mirrors check_site.IMAGE_BUDGET
+
+
+def _save_derivatives(img, slug):
+    """Save the jpg/webp/avif derivatives, stepping the width down
+    until each one fits the per-image budget (the draw wall got the
+    same law in #38). A big square frame of B&W grain — Pratt for
+    Mayor at 1600x1600 — otherwise rebuilds over budget and fails the
+    gallery gate on any full rebuild. In-budget frames are untouched:
+    they save once, at full size, exactly as before. Returns the final
+    image so the recorded dimensions are the shipped ones."""
+    base = img
+    while True:
+        paths = [os.path.join(IMAGES, slug + ext)
+                 for ext in (".jpg", ".webp", ".avif")]
+        img.save(paths[0], quality=85)
+        img.save(paths[1], "WEBP", quality=82)
+        img.save(paths[2], "AVIF", quality=70)
+        if all(os.path.getsize(p) <= IMAGE_BUDGET for p in paths) \
+                or img.width <= 640:
+            return img
+        w = int(img.width * 0.88)
+        img = base.resize(
+            (w, round(base.height * w / base.width)), Image.LANCZOS
+        )
 TODAY = datetime.date.today().isoformat()
 
 # Canonical registry of the hand-written root pages: (filename, sitemap
@@ -653,9 +678,7 @@ def main():
             img = img.resize(
                 (MAXW, round(img.height * MAXW / img.width)), Image.LANCZOS
             )
-        img.save(os.path.join(IMAGES, slug + ".jpg"), quality=85)
-        img.save(os.path.join(IMAGES, slug + ".webp"), "WEBP", quality=82)
-        img.save(os.path.join(IMAGES, slug + ".avif"), "AVIF", quality=70)
+        img = _save_derivatives(img, slug)
         exif = exif_data(src)
         line = format_exif(exif)
         if exif:
