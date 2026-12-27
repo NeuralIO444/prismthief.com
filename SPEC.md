@@ -178,3 +178,26 @@ loops.
   figure) is separate and untouched; the flash runs on the image filter
   so the two compose.
 - `prefers-reduced-motion`: no flash anywhere, instant states only.
+
+## 9. Show short-links
+
+Permanent short addresses for shows, printed on table cards and QR
+codes: `prismthief.com/go/<show>`. Each is a small stub page inside
+the site itself (no outside shortener), carrying the GoatCounter tag
+so arrivals are counted on the stub before the redirect fires.
+
+- The target is chosen at minting and **frozen forever**. The sole
+  exception: if a target truly disappears, repair to the nearest
+  living page and note the repair in the registry below.
+- A link is minted when a show is confirmed. The show's QR card is
+  regenerated against the new address at minting.
+- Stubs are `noindex`, stay out of the sitemap and the service-worker
+  precache, and redirect via `go.js` (the target lives in a
+  `go-target` meta on the stub; a meta refresh is the no-JavaScript
+  backstop).
+
+Registry:
+
+| Link | Minted | Target (frozen) | For |
+| --- | --- | --- | --- |
+| /go/manos | 2026-12-26 | /photo/fresh-cuts.html | MANOS DE OBRA, "Fresh Cuts", Jan 23, 2027 |
