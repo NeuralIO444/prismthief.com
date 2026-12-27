@@ -1,0 +1,81 @@
+name: IndexNow
+
+# Tells Bing, Yandex, and the other IndexNow engines which pages
+# changed on every push to main, so new and edited pages are indexed
+# in minutes instead of whenever a crawler next wanders by. The key
+# file at the site root (57b02913a12a56cd6884963b54762676.txt) proves the submissions
+# come from this site. A manual run submits every sitemap URL.
+# Docs: SPEC.md section 12.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.html'
+      - 'sitemap.xml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Collect changed URLs and submit to IndexNow
+        env:
+          KEY: 57b02913a12a56cd6884963b54762676
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 - << 'PYEOF'
+          import json, os, re, subprocess, sys, urllib.request
+          key = os.environ['KEY']
+          host = 'www.prismthief.com'
+          def to_url(path):
+              if path == 'index.html':
+                  return 'https://www.prismthief.com/'
+              return 'https://www.prismthief.com/' + path
+          urls = []
+          if os.environ.get('EVENT') == 'workflow_dispatch':
+              xml = open('sitemap.xml', encoding='utf-8').read()
+              urls = re.findall(r'<loc>([^<]+)</loc>', xml)
+          else:
+              before = os.environ.get('BEFORE') or ''
+              rng = before + '..HEAD' if before and not before.startswith('0000') else 'HEAD~1..HEAD'
+              out = subprocess.run(['git', 'diff', '--name-only', rng],
+                                   capture_output=True, text=True).stdout
+              for line in out.splitlines():
+                  p = line.strip()
+                  if p.endswith('.html') and not p.startswith('docs/'):
+                      urls.append(to_url(p))
+              if 'sitemap.xml' in out:
+                  urls.append('https://www.prismthief.com/sitemap.xml')
+          urls = sorted(set(urls))
+          if not urls:
+              print('No page URLs changed; nothing to submit.')
+              sys.exit(0)
+          body = json.dumps({
+              'host': host,
+              'key': key,
+              'keyLocation': 'https://www.prismthief.com/' + key + '.txt',
+              'urlList': urls,
+          }).encode()
+          req = urllib.request.Request('https://api.indexnow.org/indexnow',
+                                       data=body,
+                                       headers={'Content-Type': 'application/json'})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  print('IndexNow accepted', len(urls), 'URLs, status', r.status)
+          except urllib.error.HTTPError as e:
+              print('IndexNow answered HTTP', e.code, '(submission recorded by engines on 200/202; other codes are logged, not fatal)')
+          for u in urls:
+              print(' ', u)
+          PYEOF

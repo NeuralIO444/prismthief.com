@@ -22,6 +22,50 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="Prism Thief" href="feed.xml">
 <link rel="stylesheet" href="styles.css">
+<!-- ExhibitionEvent data (SPEC §12): hand-maintained with the list
+     below. Only shows with a confirmed day and city are included; a
+     publication is not an event, and a show without a date stays out
+     until it has one. Update both together. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ExhibitionEvent",
+      "name": "Fresh Cuts — MANOS DE OBRA",
+      "description": "Group exhibition in Santa Ana. Matt Ciaglia shows Fresh Cuts, an 11x14 print in a 16x20 frame.",
+      "startDate": "2027-01-23",
+      "eventStatus": "https://schema.org/EventScheduled",
+      "location": {
+        "@type": "Place",
+        "name": "MANOS DE OBRA",
+        "address": { "@type": "PostalAddress", "addressLocality": "Santa Ana", "addressRegion": "CA", "addressCountry": "US" }
+      },
+      "organizer": { "@type": "Organization", "name": "MANOS DE OBRA", "url": "https://www.instagram.com/bysarhely/" },
+      "performer": { "@type": "Person", "name": "Matt Ciaglia", "url": "https://www.prismthief.com/about.html" },
+      "image": "https://www.prismthief.com/images/fresh-cuts.jpg",
+      "url": "https://www.prismthief.com/exhibitions.html"
+    },
+    {
+      "@type": "ExhibitionEvent",
+      "name": "Postcards to Los Angeles",
+      "description": "MONAD Gallery group exhibition of Los Angeles photography, March 30 to April 1, 2027. Matt Ciaglia shows two 12x16 prints.",
+      "startDate": "2027-03-30",
+      "endDate": "2027-04-01",
+      "eventStatus": "https://schema.org/EventScheduled",
+      "location": {
+        "@type": "Place",
+        "name": "MONAD Gallery",
+        "address": { "@type": "PostalAddress", "addressLocality": "Los Angeles", "addressRegion": "CA", "addressCountry": "US" }
+      },
+      "organizer": { "@type": "Organization", "name": "MONAD Gallery", "url": "https://www.monadnyc.com/" },
+      "performer": { "@type": "Person", "name": "Matt Ciaglia", "url": "https://www.prismthief.com/about.html" },
+      "image": "https://www.prismthief.com/images/concrete-geometry.jpg",
+      "url": "https://www.prismthief.com/exhibitions.html"
+    }
+  ]
+}
+</script>
 </head>
 <body>
 

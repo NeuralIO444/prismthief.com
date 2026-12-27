@@ -266,3 +266,22 @@ avatar.js pattern). Desktop behaviour is unchanged in every detail.
   template so the monthly rotation keeps it; the tilt control row in
   index.html lives outside the DRAW markers for the same reason.
   Previous Walls archive pages are out of scope for v1.
+
+## 12. Search plumbing
+
+Two standing systems, both free, ruled by Matt 2026-12-27.
+
+ExhibitionEvent JSON-LD lives in exhibitions.html beside the shows
+list it describes. Only confirmed shows with a real day and city are
+structured data; a magazine publication is not an event, and a show
+without a date (Rotterdam, IPEX until its day is announced) stays
+out until it qualifies. When a show is added to or leaves the
+UPCOMING list, the JSON-LD is updated in the same edit.
+
+IndexNow: the key file at the site root (a 32-hex .txt whose contents
+are the key) plus .github/workflows/indexnow.yml. Every push to main
+that touches pages submits just the changed URLs to
+api.indexnow.org (Bing, Yandex, and partners index them in minutes);
+a manual workflow run submits the whole sitemap. The key file is
+deliberately outside the site manifest, like the /motion/ test page:
+it is plumbing for search engines, not a site asset.
