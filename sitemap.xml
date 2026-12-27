@@ -79,6 +79,11 @@
       <image:title>Fresh Cuts</image:title>
       <image:caption>Fresh Cuts</image:caption>
     </image:image>
+    <image:image>
+      <image:loc>https://www.prismthief.com/images/pratt-for-mayor.jpg</image:loc>
+      <image:title>Pratt for Mayor</image:title>
+      <image:caption>Pratt for Mayor</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.prismthief.com/presets.html</loc>
@@ -263,6 +268,16 @@
       <image:loc>https://www.prismthief.com/images/fresh-cuts.jpg</image:loc>
       <image:title>Fresh Cuts</image:title>
       <image:caption>Fresh Cuts</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.prismthief.com/photo/pratt-for-mayor.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://www.prismthief.com/images/pratt-for-mayor.jpg</image:loc>
+      <image:title>Pratt for Mayor</image:title>
+      <image:caption>Pratt for Mayor</image:caption>
     </image:image>
   </url>
 </urlset>
