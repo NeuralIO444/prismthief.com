@@ -49,6 +49,15 @@ Newest first. One entry per tuning round, written before the round ships.
   PrismThief Film. Night halation at this stage was a hand-applied brush,
   replaced by the native Glow round above.
 
+## 2026-12-27 — Autoboy Jet (study, not in the pack)
+
+- One preset built from an external source for the first time: every
+  still in Sasa's Instagram reel (Canon Autoboy film portraits),
+  averaged into a single teal-green / vivid-red / milky-highlight
+  grade. XMP in `xmp/Autoboy-Jet.xmp`, research note in
+  `research/autoboy-jet-reel-study-2026-12-27.md`.
+- Matt ruled it logged to the lab only; the free pack stays at 12.
+
 ## Open threads
 
 - Matt's own Lightroom rounds on the five new presets: first real frames will
