@@ -7,7 +7,7 @@ here is served to visitors.
 
 ## What's where
 
-- `xmp/` — the nine preset sources. **These are canonical.** The download zip on
+- `xmp/` — the twelve preset sources. **These are canonical.** The download zip on
   the site (`downloads/PrismThief-Film-Presets.zip`) is built from these files
   and nothing else.
 - `WEIGHTS.md` — the headline settings per preset, readable at a glance.
@@ -20,6 +20,9 @@ here is served to visitors.
     baked into Marquee 800 and Still Frame 800.
   - `mr-negative-film-stocks-loot-2026-12-26.md` — the Mr. Negative house
     stocks, their described characters, and which five became presets.
+  - `brainwave-film-stocks-loot-2026-12-27.md` — the three BrainWave Film
+    stocks (200 / 400 / 800) out of Tokyo, their described characters, and
+    how each was translated.
 - `ITERATION-LOG.md` — what changed, when, and why. Every tuning round gets an
   entry before it ships.
 

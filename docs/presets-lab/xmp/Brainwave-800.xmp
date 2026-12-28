@@ -1,0 +1,124 @@
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Adobe XMP Core 7.0-c000 1.000000, 0000/00/00-00:00:00">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+    crs:PresetType="Normal"
+    crs:Cluster=""
+    crs:UUID="E62C2975AF074C94A3F0E8998045818D"
+    crs:SupportsAmount="False"
+    crs:SupportsColor="True"
+    crs:SupportsMonochrome="True"
+    crs:SupportsHighDynamicRange="True"
+    crs:SupportsNormalDynamicRange="True"
+    crs:SupportsSceneReferred="True"
+    crs:SupportsOutputReferred="True"
+    crs:CameraModelRestriction=""
+    crs:Copyright=""
+    crs:ContactInfo=""
+    crs:Version="15.4"
+    crs:ProcessVersion="15.4"
+    crs:CameraProfile="Adobe Color"
+    crs:WhiteBalance="Custom"
+    crs:HasSettings="True"
+    crs:HasCrop="False"
+    crs:AlreadyApplied="False"
+    crs:Temperature="4300"
+    crs:Tint="+8"
+    crs:Exposure2012="+0.05"
+    crs:Contrast2012="+10"
+    crs:Highlights2012="-40"
+    crs:Shadows2012="+10"
+    crs:Whites2012="-5"
+    crs:Blacks2012="-5"
+    crs:Texture="-8"
+    crs:Clarity2012="-12"
+    crs:Dehaze="-5"
+    crs:Vibrance="+18"
+    crs:Saturation="+6"
+    crs:ColorGradeShadowHue="190"
+    crs:ColorGradeShadowSat="16"
+    crs:ColorGradeShadowLum="0"
+    crs:ColorGradeMidtoneHue="0"
+    crs:ColorGradeMidtoneSat="0"
+    crs:ColorGradeMidtoneLum="0"
+    crs:ColorGradeHighlightHue="40"
+    crs:ColorGradeHighlightSat="12"
+    crs:ColorGradeHighlightLum="0"
+    crs:ColorGradeGlobalHue="0"
+    crs:ColorGradeGlobalSat="0"
+    crs:ColorGradeGlobalLum="0"
+    crs:ColorGradeBlending="55"
+    crs:ColorGradeBalance="0"
+    crs:GrainAmount="50"
+    crs:GrainSize="35"
+    crs:GrainFrequency="55"
+    crs:Glow="45"
+    crs:GlowStyle="2"
+    crs:GlowRange="35"
+    crs:GlowSpread="55"
+    crs:GlowWarmth="+35"
+    crs:PostCropVignetteAmount="-10"
+    crs:PostCropVignetteMidpoint="50"
+    crs:PostCropVignetteFeather="75"
+    crs:PostCropVignetteRoundness="0"
+    crs:PostCropVignetteStyle="1"
+    crs:ShadowTint="0"
+    crs:HueAdjustmentRed="+0"
+    crs:SaturationAdjustmentRed="+10"
+    crs:LuminanceAdjustmentRed="+0"
+    crs:HueAdjustmentOrange="+0"
+    crs:SaturationAdjustmentOrange="+6"
+    crs:LuminanceAdjustmentOrange="+0"
+    crs:HueAdjustmentYellow="-5"
+    crs:SaturationAdjustmentYellow="-5"
+    crs:LuminanceAdjustmentYellow="+0"
+    crs:HueAdjustmentGreen="+15"
+    crs:SaturationAdjustmentGreen="-10"
+    crs:LuminanceAdjustmentGreen="+0"
+    crs:HueAdjustmentAqua="+0"
+    crs:SaturationAdjustmentAqua="+10"
+    crs:LuminanceAdjustmentAqua="+0"
+    crs:HueAdjustmentBlue="-5"
+    crs:SaturationAdjustmentBlue="+12"
+    crs:LuminanceAdjustmentBlue="-5"
+    crs:HueAdjustmentPurple="+0"
+    crs:SaturationAdjustmentPurple="+5"
+    crs:LuminanceAdjustmentPurple="+0"
+    crs:HueAdjustmentMagenta="+0"
+    crs:SaturationAdjustmentMagenta="+10"
+    crs:LuminanceAdjustmentMagenta="+0">
+   <crs:Name>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">Brainwave 800</rdf:li>
+    </rdf:Alt>
+   </crs:Name>
+   <crs:ShortName>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">Brainwave 800</rdf:li>
+    </rdf:Alt>
+   </crs:ShortName>
+   <crs:Group>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">PrismThief Film</rdf:li>
+    </rdf:Alt>
+   </crs:Group>
+   <crs:Description>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">Brainwave 800: Tokyo night. Deep shadows, expressive neon color, teal shade, and glowing highlights (Glow, Halation style). Inspired by the Brainwave 800 stock (BrainWave Film, Tokyo). Built 2026-12-27. Adjust Exposure and White Balance per frame.</rdf:li>
+    </rdf:Alt>
+   </crs:Description>
+   <crs:ToneCurvePV2012>
+    <rdf:Seq>
+      <rdf:li>0, 6</rdf:li>
+      <rdf:li>64, 66</rdf:li>
+      <rdf:li>128, 128</rdf:li>
+      <rdf:li>192, 188</rdf:li>
+      <rdf:li>255, 255</rdf:li>
+    </rdf:Seq>
+   </crs:ToneCurvePV2012>
+   <crs:ToneCurvePV2012Red><rdf:Seq><rdf:li>0, 0</rdf:li><rdf:li>255, 255</rdf:li></rdf:Seq></crs:ToneCurvePV2012Red>
+   <crs:ToneCurvePV2012Green><rdf:Seq><rdf:li>0, 0</rdf:li><rdf:li>255, 255</rdf:li></rdf:Seq></crs:ToneCurvePV2012Green>
+   <crs:ToneCurvePV2012Blue><rdf:Seq><rdf:li>0, 0</rdf:li><rdf:li>255, 255</rdf:li></rdf:Seq></crs:ToneCurvePV2012Blue>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>

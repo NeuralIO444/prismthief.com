@@ -2,6 +2,23 @@
 
 Newest first. One entry per tuning round, written before the round ships.
 
+## 2026-12-27 — Brainwave three, the pack grows to twelve
+
+- Three presets added, inspired by the BrainWave Film stocks out of Tokyo
+  (research in `research/brainwave-film-stocks-loot-2026-12-27.md`):
+  Brainwave 200, Brainwave 400, Brainwave 800. Matt's call: loot from the
+  brand's launch post, add to the free set. Stock names kept, no cinema
+  rename round.
+- Brainwave 200 is the cool daylight entry: 4,900K, blue carried in HSL and
+  graded shadows, fine grain 22, no Glow keys (the daylight rule).
+- Brainwave 400 carries the stock's signature red halation natively:
+  Glow 40, Halation style, Warmth +48, the warmest in the pack.
+- Brainwave 800 keeps its shadows deep (Blacks −5, not lifted), teal
+  shadows, neon saturation up, Glow 45 Halation for glowing highlights.
+- Caveat logged in the research file: the stocks ship Jan 9, 2027, so these
+  are built from the brand's descriptions and sample frames. A round
+  against Matt's own shot rolls outranks this one when it happens.
+
 ## 2026-12-26 — the pack grows to nine, the lab opens
 
 - Five presets added, inspired by the Mr. Negative cine stocks (research in
