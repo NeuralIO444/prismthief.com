@@ -58,6 +58,24 @@ Newest first. One entry per tuning round, written before the round ships.
   `research/autoboy-jet-reel-study-2026-12-27.md`.
 - Matt ruled it logged to the lab only; the free pack stays at 12.
 
+## 2026-12-28 — Reference audit round (Matt approved both tweaks)
+
+- Autoboy Jet audited against the source reel, measured frame by frame:
+  black point and highlight roll-off matched, but the greens in the
+  stills measure as pure green (hue centre 122 deg, saturation 0.84),
+  not teal. HueAdjustmentGreen -20 -> -6, SaturationAdjustmentGreen
+  +22 -> +26. The teal stays where it belongs: aqua and shadow tint.
+- Cold Open 50 audited against its stock: Vision3 50D is the finest
+  grain colour film Kodak makes; our 25 read like a 200-speed stock.
+  GrainAmount 25 -> 14, GrainSize 35 -> 28. Site zip rebuilt.
+- The other four cine presets verified against their stocks' described
+  character, no changes. The original four are Matt's own recipes (they
+  are the reference). Brainwave trio has no source material in the lab,
+  unaudited.
+- Caveat Matt raised, recorded: the preset grids were rendered on his
+  finished TIFF masters, so they stack on an existing grade. A clean
+  re-test on an unedited RAW is owed when he supplies one.
+
 ## Open threads
 
 - Matt's own Lightroom rounds on the five new presets: first real frames will

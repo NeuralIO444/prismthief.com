@@ -4,7 +4,7 @@ Generated from the XMP sources in `xmp/`. The full dump, every key including HSL
 
 | Preset | Temperature | Tint | Exposure2012 | Contrast2012 | Highlights2012 | Shadows2012 | Whites2012 | Blacks2012 | Clarity2012 | Vibrance | Saturation | GrainAmount | GrainSize | Glow | GlowStyle | GlowRange | GlowSpread | GlowWarmth |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Cold Open 50 | +5600 | +4 | +0.15 | -8 | -15 | +15 | -8 | +10 | -5 | +14 | +5 | +25 | +35 |  |  |  |  |  |
+| Cold Open 50 | +5600 | +4 | +0.15 | -8 | -15 | +15 | -8 | +10 | -5 | +14 | +5 | 14 | 28 |  |  |  |  |  |
 | Matinee 200 | 5200 | +4 | +0.20 | -25 | -40 | +30 | -15 | +18 | -12 | -8 | -5 | 45 | 30 |  |  |  |  |  |
 | Layover 200 | 5500 | +6 | +0.10 | -20 | -35 | +25 | -20 | +22 | -15 | -5 | -12 | 40 | 32 |  |  |  |  |  |
 | Deep Freeze 200 | +4700 | +2 | +0.05 | -18 | -20 | +18 | -15 | +20 | -10 | -6 | -8 | +42 | +40 |  |  |  |  |  |
