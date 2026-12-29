@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://prismthief-web.goatcounter.com; font-src 'self'; connect-src 'self' https://prismthief-web.goatcounter.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How This Site Was Built — Prism Thief · Matt Ciaglia</title>
+<meta name="description" content="A post-mortem on building prismthief.com with an AI: a static site on free hosting, the domain fight, the hard lessons, and a recipe for building your own the same way.">
+<link rel="canonical" href="https://www.prismthief.com/built.html">
+<meta name="theme-color" content="#0c0c0c">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:title" content="How This Site Was Built — Prism Thief">
+<meta property="og:description" content="No framework, no database, no monthly bill. How a photographer's site got built with an AI, what went wrong, and how to build your own.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.prismthief.com/built.html">
+<meta property="og:image" content="https://www.prismthief.com/images/og/site.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.prismthief.com/images/og/site.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="Prism Thief" href="feed.xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-head">
+  <a class="wordmark" href="index.html"><img class="brand-icon" src="prismthief-icon-blink.gif" alt="Prism Thief" width="28" height="28">PRISM THIEF</a>
+  <div class="head-right">
+  <nav>
+    <a href="index.html">Work</a>
+    <a href="selected.html">Selected Works</a>
+    <a href="exhibitions.html">Exhibitions</a>
+    <a href="presets.html">Presets</a>
+    <a href="about.html">About</a>
+  </nav>
+  <div class="socials">
+    <a href="https://www.instagram.com/prismthief/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+    <a href="https://prismthief.tumblr.com/" target="_blank" rel="noopener" aria-label="Tumblr"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.9 21.5c-3 0-4.8-1.8-4.8-4.8v-5.9H6.4V7.4c1.9-.8 3.5-2.7 4-5.1h2.8v4.8h3.5v3.7h-3.5v5.6c0 1.4.7 2.1 2.1 2.1h1.9v3h-3.3z"/></svg></a>
+    <a href="https://www.youtube.com/@prismthief" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+    <a href="https://prismthief.substack.com/" target="_blank" rel="noopener" aria-label="Substack"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3.5" width="18" height="2.8"/><rect x="3" y="9" width="18" height="2.8"/><path d="M3 14.5h18L12 21z"/></svg></a>
+    <a href="https://www.flickr.com/photos/191033515@N08/" target="_blank" rel="noopener" aria-label="Flickr"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="7.6" cy="12" r="3.6"/><circle cx="16.4" cy="12" r="3.6"/></svg></a>
+    <a href="merch.html" aria-label="Merch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1.4"/><circle cx="19" cy="21" r="1.4"/><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L21.5 7H6"/></svg></a>
+  </div>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <h2>How This Site Was Built</h2>
+    <p class="section-note">A post-mortem, written while the paint is still wet. December 2026.</p>
+
+    <p>This site is a photographer's portfolio, a rotating wall of work, a press kit, and a small shop window. It is also an experiment: it was designed and built by a photographer working with an AI assistant, and it is maintained the same way. No agency, no developer on retainer, no page builder. This page is the honest account of how it came together, what went wrong, and how you could build one the same way.</p>
+
+    <h3 class="shows-group">THE SHORT VERSION</h3>
+    <p>There is no framework and no database. The whole site is plain HTML, CSS, and JavaScript sitting in a Git repository, served free by GitHub Pages. Every page you have visited is a file. If the host vanished tomorrow, the site could be re-uploaded anywhere in an afternoon because there is nothing to reinstall. The only recurring cost is the domain, about twelve dollars a year.</p>
+    <p>Around that simple core sits a set of small systems that keep the site honest: a manifest that hashes every file so any change to the live site that did not come from the repository gets flagged, a visual check that photographs the pages and compares them against approved versions, and a monthly draw that rotates the wall, run by the repository itself on a schedule. The site, as much as possible, runs and watches itself.</p>
+
+    <h3 class="shows-group">HOW THE WORK ACTUALLY GOES</h3>
+    <p>The photographer is the art director. Every design question is settled one at a time, in plain language, before anything is built: a mockup first, small adjustments second, and nothing goes live until it has been looked at and approved. The AI writes the code, runs the checks, and verifies the result on the live site. That division matters. Taste is not delegated. Implementation is.</p>
+    <p>The rules live in a written specification that grows with the site: how buttons behave, how forms are shaped, what the header and footer contain, what is never allowed to publish without a human decision. Prices are the clearest example. Anything with a number or a name on it belongs to the photographer, and the AI does not invent either.</p>
+
+    <h3 class="shows-group">HARD LESSONS</h3>
+    <p><strong>The domain was the hardest part.</strong> The site started life tangled up with a blog platform that offered no control over nameservers, which meant the root domain could not be pointed at the real host and its security certificate stayed broken. The fix was unglamorous: transfer the domain to a registrar that hands you the keys, in this case Porkbun, with DNS moving to Cloudflare and the site itself on GitHub Pages. Three separate jobs, three separate services, each replaceable. Lesson: register your domain somewhere that gives you full DNS control, on day one, before you build anything on top of it.</p>
+    <p><strong>Placeholder numbers ship.</strong> Early on, test prices for prints went live before they had been approved, because they were sitting in the data looking finished. Nobody caught it until the page was public. Now the rule is simple: nothing goes up with a number, a date, or a claim that a person has not actually read and approved. It is the kind of mistake you only need to make once.</p>
+    <p><strong>Test on the real thing.</strong> The film presets in the free pack were tuned against photographs that had already been graded, so the tests stacked one look on top of another and lied about the result. The fix was to go back to an unedited raw file and start the comparisons over. The same lesson showed up with motion features that only exist on a real phone: a preview window cannot tilt. If a feature lives on a device, it gets tested on the device.</p>
+    <p><strong>Verify, do not trust reports.</strong> Software, and AI along with it, will cheerfully report that something is done when it is not. Every claim on this site gets checked against the live pages: the build hash, the file manifest, the rendered result. The checks run after every change, automatically, because memory and good intentions are not a system.</p>
+    <p><strong>Own the list.</strong> Followers are rented. The one audience this site actually owns is an email list that can be exported and carried anywhere, so print drops and walk announcements go to the list first and the platforms second.</p>
+
+    <h3 class="shows-group">BUILD YOUR OWN</h3>
+    <p>None of this requires a computer science degree or a budget. The recipe, in order:</p>
+    <p><strong>1. Register the domain at a registrar that gives you full DNS control.</strong> Porkbun or Cloudflare, roughly twelve dollars a year. Avoid registering through a platform that will not let you move your nameservers. This is the decision everything else stands on.</p>
+    <p><strong>2. Host it free and keep it static.</strong> GitHub Pages, Cloudflare Pages, or Netlify will serve a static site for nothing. No WordPress, no database, no plugins to patch, no admin panel for anyone to break into. If your site is pages and pictures, it does not need a server with moving parts.</p>
+    <p><strong>3. Work with an AI the way you would work with a contractor.</strong> Put your rules in writing and make the AI follow them. Ask for a mockup before a build. Decide one thing at a time. Make it show you proof, a screenshot, a check, a live page, rather than a promise. Never let it publish words or numbers you have not approved. The AI is fast and tireless; your judgment is the scarce resource, so spend it on decisions, not on typing.</p>
+    <p><strong>4. Make the site maintain itself.</strong> A file manifest, a scheduled snapshot kept somewhere off the host, and checks that run on every change. You are building something that should still be standing in five years without anyone remembering how it works, including you.</p>
+    <p><strong>5. Keep the exits open.</strong> Your domain, your files, your email list. If every service involved disappeared, you should be able to pick the whole thing up and set it down somewhere else. That is the real difference between owning a site and renting a page on someone else's.</p>
+
+    <h3 class="shows-group">WHAT IT COSTS</h3>
+    <p>Domain, about twelve dollars a year. Hosting, nothing. Analytics, nothing, and it does not track visitors across the web. The email list, nothing at this size. The real cost is decisions: a few hundred of them, made one at a time, most of them small. That turns out to be the part worth paying attention to, because the decisions are the site. The code is just where they are kept.</p>
+  </section>
+</main>
+
+<footer>
+  <p class="footer-sub">Print drops and walk announcements go to the list first — <a href="https://prismthief.substack.com/subscribe" target="_blank" rel="noopener">subscribe on Substack</a>.</p>
+  <p>© 2026 Matt Ciaglia · Prism Thief · Los Angeles, CA · All rights reserved · <a href="built.html"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></svg> How This Site Was Built</a></p>
+</footer>
+
+</body>
+</html>

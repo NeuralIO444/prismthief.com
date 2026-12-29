@@ -128,6 +128,9 @@ def check_shared_blocks():
                 fail(f"{page}: header block differs from the canonical "
                      "copy in tools/partials")
         footer = _extract_block(text, r"<footer>.*?</footer>")
+        if footer is not None and is_photo:
+            footer = footer.replace('href="../', 'href="')
+            footer = footer.replace('src="../', 'src="')
         if footer != canon_footer:
             fail(f"{page}: footer block differs from the canonical "
                  "copy in tools/partials")
