@@ -678,9 +678,12 @@ footer {
 .prints-sizes div { padding: 8px 10px; }
 .prints-sizes div + div { border-left: 1px solid var(--line); }
 .prints-sizes span { color: var(--muted); }
-.print-btn { display: block; text-align: center; border: 1.5px solid #4d4d4d; color: #6f6f6f; padding: 7px 0; margin-top: 9px; font-size: 11px; letter-spacing: 0.35em; font-weight: 600; text-decoration: none; }
+.frame-actions { display: flex; gap: 8px; margin-top: 9px; }
+.print-btn { flex: 1; display: block; text-align: center; border: 1.5px solid #4d4d4d; color: #6f6f6f; padding: 5px 0; font-size: 10px; letter-spacing: 0.3em; font-weight: 600; text-decoration: none; }
+.license-btn { display: flex; align-items: center; justify-content: center; width: 32px; flex: none; border: 1.5px solid #4d4d4d; color: #6f6f6f; text-decoration: none; }
 .grid figure:hover .print-btn, .print-btn:focus-visible { border-color: #fff; color: #fff; }
 .grid figure:hover .print-btn, .print-btn:focus-visible { animation: print-flash-btn 0.48s linear 1; }
+.grid figure:hover .license-btn, .license-btn:focus-visible { border-color: #fff; color: #fff; }
 .grid figure:hover img, .grid figure:focus-within img { animation: print-flash-img 0.48s linear 1; }
 @keyframes print-flash-btn {
   0% { background: rgba(255,255,255,0); }
@@ -713,7 +716,7 @@ footer {
   100% { filter: invert(0) brightness(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .grid figure:hover .print-btn, .print-btn:focus-visible, .grid figure:hover img, .grid figure:focus-within img { animation: none; }
+  .grid figure:hover .print-btn, .print-btn:focus-visible, .grid figure:hover .license-btn, .grid figure:hover img, .grid figure:focus-within img { animation: none; }
 }
 /* Draw wall hover flash (Matt, 2026-12-26): black-and-white frames take the
    Selected Works print flash. Color frames invert on the same curve, with

@@ -42,6 +42,12 @@ Prints are coming soon, as the Selected Works page states. Published prices: 8 Ã
 
 - [Prints](https://www.prismthief.com/selected.html#prints): Sizes and how ordering will work, in the prints block under Selected Works.
 
+## Licensing
+
+The photographs are available to license, rights-managed and priced per use. Editorial licensing (publications, books, editorial web) is the main offer; the work is candid street photography and carries no model releases. Commercial use is considered case by case. Copyright stays with the photographer; the photographs are not licensed for AI training.
+
+- [Licensing](https://www.prismthief.com/licensing.html): What can be licensed, how an enquiry works, and the terms.
+
 ## More
 
 - [RSS feed](https://www.prismthief.com/feed.xml): New walls, exhibitions, and photographs from the site.

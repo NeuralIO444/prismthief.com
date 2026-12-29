@@ -78,6 +78,8 @@ def photodata_block(photos):
             "height": p["h"],
             "creditText": "Matt Ciaglia",
             "creator": {"@type": "Person", "name": "Matt Ciaglia"},
+            "license": f"{SITE}/licensing.html",
+            "acquireLicensePage": f"{SITE}/licensing.html",
         }
         if p["exif_line"]:
             obj["description"] = p["exif_line"]
@@ -115,6 +117,8 @@ def photo_page_html(p, prev, nxt):
         "height": p["h"],
         "creditText": "Matt Ciaglia",
         "creator": {"@type": "Person", "name": "Matt Ciaglia"},
+        "license": f"{SITE}/licensing.html",
+        "acquireLicensePage": f"{SITE}/licensing.html",
     }
     if p["exif_line"]:
         obj["description"] = p["exif_line"]

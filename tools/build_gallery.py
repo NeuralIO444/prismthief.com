@@ -84,6 +84,7 @@ PAGES = [
     ("index.html", "1.0"),
     ("selected.html", "0.9"),
     ("presets.html", "0.7"),
+    ("licensing.html", "0.6"),
     ("los-angeles.html", "0.8"),
     ("exhibitions.html", "0.7"),
     ("merch.html", "0.5"),
@@ -91,6 +92,7 @@ PAGES = [
     ("now.html", "0.5"),
     ("press.html", "0.5"),
     ("walls.html", "0.5"),
+    ("built.html", "0.5"),
 ]
 # Non-page files in the sw.js CORE precache list, after the pages.
 CORE_ASSETS = ["styles.css", "script.js", "contact.js", "manifest.webmanifest"]
@@ -208,7 +210,8 @@ def grid_figure(entry, width, height, alt, small):
         f'      <figure tabindex="0" role="button" aria-label="View {title} full screen"{attrs}><picture><source srcset="images/{slug}.avif" type="image/avif"><source srcset="images/{slug}.webp" type="image/webp">'
         f'<img src="images/{slug}.jpg" width="{width}" height="{height}" loading="lazy" alt="{html.escape(alt, quote=True)}"></picture>'
         f'<figcaption><a class="photo-link" href="photo/{slug}.html">{title}</a>{small}</figcaption>'
-        f'<a class="print-btn" href="photo/{slug}.html">PRINT</a></figure>'
+        f'<div class="frame-actions"><a class="print-btn" href="photo/{slug}.html">PRINT</a>'
+        f'<a class="license-btn" href="licensing.html" title="License this photograph" aria-label="License this photograph"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg></a></div></figure>'
     )
 
 

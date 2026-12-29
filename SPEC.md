@@ -285,3 +285,23 @@ api.indexnow.org (Bing, Yandex, and partners index them in minutes);
 a manual workflow run submits the whole sitemap. The key file is
 deliberately outside the site manifest, like the /motion/ test page:
 it is plumbing for search engines, not a site asset.
+
+## 13. Licensing (Matt, 2026-12-28)
+
+licensing.html is the site's licensing page and the target of the
+Licensable badge: every ImageObject the site emits (photo pages and
+the Selected Works ItemList, both from tools/gallery_pages.py) carries
+"license" and "acquireLicensePage" pointing at it. The offer is
+editorial-first: the work is candid street photography with no model
+releases, so it licenses editorially; commercial use is case by case.
+Rights-managed, priced per use, no rate card, no prices on the page.
+Copyright stays with the photographer; no standalone-file reuse; no
+AI training use. The footer links to it on every page (the partial is
+the single source, as ever).
+
+Selected Works frame actions (same ruling): the PRINT button stepped
+down a size (10px type, 5px padding, flex-growing) and a quiet icon
+button sits beside it, a document glyph linking to licensing.html,
+title "License this photograph". Both buttons are real links: the
+viewer binding in js/viewer.js lets .print-btn and .license-btn clicks
+through instead of opening the viewer.
