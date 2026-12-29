@@ -90,6 +90,7 @@ PAGES = [
     ("merch.html", "0.5"),
     ("about.html", "0.7"),
     ("now.html", "0.5"),
+    ("built.html", "0.5"),
     ("press.html", "0.5"),
     ("walls.html", "0.5"),
     ("built.html", "0.5"),
