@@ -102,7 +102,7 @@
       "fee_note": "Entry free for print subscribers; a print subscription ($75/yr) is the eligibility cost.",
       "images_min": 10,
       "images_max": 15,
-      "format_notes": null,
+      "format_notes": "10–15 JPEGs, longest side 3,000 px or more. Print subscribers only.",
       "url": "https://aperture.org/calls-for-entry/portfolio-prize",
       "status": "open"
     },
@@ -141,7 +141,7 @@
       "fee_note": "free entry",
       "images_min": 8,
       "images_max": 15,
-      "format_notes": null,
+      "format_notes": "8–15 photographs, one subject, shot in 2026 as a single story. Closes 23:59 UTC.",
       "url": "https://metrography.org/kamaran-awards-2026-open-for-entries/",
       "status": "open"
     },
