@@ -10,6 +10,8 @@ Drop JPGs into photos/ and this script rebuilds the site's curated gallery:
     it as a quiet caption under each frame
   - regenerates the gallery block in selected.html between the GALLERY markers
   - regenerates the per-photo JSON-LD block between the PHOTODATA markers
+  - writes selected-feed.json at the repo root: the current Selected set
+    as data (slug, title, alt, slot, added) for Pickpocket's register
   - generates one canonical page per photo under photo/<slug>.html
   - rewrites sitemap.xml (with build dates) and feed.xml (via tools/feed.py)
   - removes outputs for photos no longer in photos/
@@ -65,6 +67,7 @@ INDEX = os.path.join(ROOT, "index.html")
 # The curated gallery lives on its own page since issue #36; index.html
 # carries the rotating Tumblr draw instead.
 GALLERY_PAGE = os.path.join(ROOT, "selected.html")
+SELECTED_FEED = os.path.join(ROOT, "selected-feed.json")
 DRAW_DIR = os.path.join(ROOT, "draw")
 DRAW_DATA = os.path.join(ROOT, "draw.json")
 PROTECTED = {"after-hours", "avatar", "avatar-eyes", "avatar-blink",
@@ -111,6 +114,35 @@ def write_feed(photos):
     import feed as feed_module
 
     feed_module.write_feed(photos)
+
+
+def write_selected_feed(photos):
+    """selected-feed.json: the current Selected Works set as data, for
+    Pickpocket's Selected register (it follows the site automatically,
+    the same pattern as calls-feed.json). One entry per frame, in page
+    order, keyed by the gallery slug — the same identity selected.html
+    and photo/<slug>.html use. "slot" is the frame's slot kind (core /
+    contested) when the source data records it; gallery.json records it
+    nowhere today, so it is null — never guessed. The generated stamp
+    is the build date, so a rebuild with an unchanged set is a no-op."""
+    feed = {
+        "version": 1,
+        "generated": TODAY,
+        "count": len(photos),
+        "frames": [
+            {
+                "slug": p["slug"],
+                "title": p["title"],
+                "alt": p["alt"],
+                "slot": p.get("slot"),
+                "added": p["added"],
+            }
+            for p in photos
+        ],
+    }
+    with open(SELECTED_FEED, "w") as fh:
+        json.dump(feed, fh, indent=2)
+        fh.write("\n")
 
 
 def write_photo_pages(photos):
@@ -342,6 +374,7 @@ def main():
     write_photo_pages(photo_data)
     write_sitemap(photo_data)
     write_feed(photo_data)
+    write_selected_feed(photo_data)
 
     with open(DATA, "w") as fh:
         json.dump({"photos": ordered}, fh, indent=2)
