@@ -2,6 +2,36 @@
 
 Newest first. One entry per tuning round, written before the round ships.
 
+## 2026-12-30 — clean-RAW tuning round: the two fades and Deep Freeze's green
+
+- Prompted by the Dec 30 clean retest: the full suite run on two unedited
+  CR3s (hard-sun daylight, open shade) instead of graded masters. Three
+  presets failed on flat RAW; the other eleven verified on-intent and are
+  untouched. Matt's call: tune them and ship a fresh copy to the site.
+- Matinee 200 — the fade stack (curve toe 0,31, Blacks +18, Shadows +30,
+  Contrast −25) nearly erased the subject on the shade frame. Toe 0,31 ->
+  0,18 and 64,74 -> 64,70; Blacks +18 -> +8; Shadows +30 -> +18; Contrast
+  −25 -> −12; Grain 45 -> 38 (grain over its own haze read dirty in the
+  daylight sky). The pastel identity stays; the frame holds now.
+- Layover 200 — the suite's heaviest fade went lavender-grey and almost
+  monochrome on the shade frame. Toe 0,28 -> 0,16 and 64,72 -> 64,68;
+  Blacks +22 -> +10; Shadows +25 -> +16; Contrast −20 -> −10; Saturation
+  −12 -> −8. Still the fade-iest of the twelve, on purpose.
+- Deep Freeze 200 — green fog on the shade frame: the shadow colour grade
+  sat at hue 90 (green) under ShadowTint +5. Shadow grade hue 90 -> 200
+  (the family's cool cyan-blue), sat 12 -> 10; ShadowTint +5 -> 0; Blacks
+  +20 -> +14. Still a cool 200T at 4,700K; the green is gone.
+- Verified before/after on both retest frames with the lab renderer
+  (grids: raw-retest-tuning-ab-8E8A6843 / 8E8A6908). Renderer is an
+  approximation of Lightroom's math; Matt's own Lightroom pass on the
+  fresh download outranks it.
+- Doc fix in the same round: the README's standing call said halation
+  lives only in Marquee and Still Frame. Brainwave 400/800 have carried
+  Halation Glow since the Dec 27 round and Autoboy Jet carries Diffusion
+  16; the prose now matches WEIGHTS.md and the site copy.
+- Still owed: a night frame with practicals before anyone tunes Glow
+  numbers — neither retest frame can judge halation.
+
 ## 2026-12-27 — Brainwave three, the pack grows to twelve
 
 - Three presets added, inspired by the BrainWave Film stocks out of Tokyo

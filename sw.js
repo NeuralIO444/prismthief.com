@@ -4,7 +4,7 @@
    everything the worker can serve (tools/make_manifest.py, issue #37),
    restamped on every manifest regeneration — a new stamp retires the
    old cache. */
-const VERSION = 'prismthief-4d8b5b0b97';
+const VERSION = 'prismthief-4d8e876615';
 const CORE = ['./', 'index.html', 'selected.html', 'presets.html', 'licensing.html', 'los-angeles.html', 'exhibitions.html', 'merch.html', 'about.html', 'now.html', 'built.html', 'press.html', 'walls.html', 'built.html', 'wall-2026-12.html', 'styles.css', 'script.js', 'contact.js', 'manifest.webmanifest'];
 
 self.addEventListener('install', event => {

@@ -39,8 +39,10 @@ here is served to visitors.
 
 ## Standing design calls (Dec 26, 2026)
 
-- Halation lives only in Marquee 800 (Glow 58, Halation style) and Still Frame
-  800 (Glow 22). The five inspired-by presets carry Glow 0 on purpose: their
+- Halation lives in Marquee 800 (Glow 58, Halation style), Still Frame 800
+  (Glow 22), Brainwave 400 (Glow 40, Halation) and Brainwave 800 (Glow 45,
+  Halation); Autoboy Jet carries Glow 16 in Diffusion style (study-only, not
+  in the pack). The five inspired-by presets carry Glow 0 on purpose: their
   stocks keep the remjet layer, so their highlights stay clean. Adding halation
   to any of them later is a one-number change, and it gets logged.
 - The five, with their sources: Cold Open 50 (50D), Deep Freeze 200 (200T,

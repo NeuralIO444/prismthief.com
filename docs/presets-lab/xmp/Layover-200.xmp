@@ -25,16 +25,16 @@
     crs:Temperature="5500"
     crs:Tint="+6"
     crs:Exposure2012="+0.10"
-    crs:Contrast2012="-20"
+    crs:Contrast2012="-10"
     crs:Highlights2012="-35"
-    crs:Shadows2012="+25"
+    crs:Shadows2012="+16"
     crs:Whites2012="-20"
-    crs:Blacks2012="+22"
+    crs:Blacks2012="+10"
     crs:Texture="-10"
     crs:Clarity2012="-15"
     crs:Dehaze="-8"
     crs:Vibrance="-5"
-    crs:Saturation="-12"
+    crs:Saturation="-8"
     crs:ColorGradeShadowHue="255"
     crs:ColorGradeShadowSat="14"
     crs:ColorGradeShadowLum="0"
@@ -106,8 +106,8 @@
    </crs:Description>
    <crs:ToneCurvePV2012>
     <rdf:Seq>
-      <rdf:li>0, 28</rdf:li>
-      <rdf:li>64, 72</rdf:li>
+      <rdf:li>0, 16</rdf:li>
+      <rdf:li>64, 68</rdf:li>
       <rdf:li>128, 130</rdf:li>
       <rdf:li>192, 184</rdf:li>
       <rdf:li>255, 253</rdf:li>
