@@ -21,7 +21,7 @@ All of it serves the same three outcomes as the site itself: print sales, photow
 
 ## 2. Current state (verified in the 2026-12-19 audit)
 
-- The gallery is a static GitHub Pages site at **https://www.prismthief.com** (custom domain since 2026-12-24; before that, the github.io project URL).
+- The gallery is a static GitHub Pages site at **https://prismthief.com** (custom domain since 2026-12-24; apex cutover 2027-01-01; before that, the github.io project URL).
 - **prismthief.tumblr.com** serves the Tumblr blog. Decision history: on 2026-12-12 Matt ruled the domain stays on Tumblr and the gallery keeps the github.io address, accepting that the gallery would build its search authority on a github.io address; on 2026-12-24 he reversed it — the domain moved to the gallery, consolidating its search authority onto prismthief.com, and the blog reverted to its tumblr.com address. The parked decision issue was closed by that ruling.
 - Existing assets already in the tree:
   - `sitemap.xml` and `robots.txt`

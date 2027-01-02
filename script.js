@@ -55,6 +55,7 @@
       if (e.key === 'Escape') seqClose();
       if (e.key === 'ArrowRight') seqShow(seqCurrent + 1);
       if (e.key === 'ArrowLeft') seqShow(seqCurrent - 1);
+      if (e.key === 'Tab') { e.preventDefault(); seq.focus(); }
     });
     var touchX = null;
     var touchY = null;
@@ -348,18 +349,28 @@
   function bindSet(figs) {
     figs.forEach(function (fig, i) {
       fig.addEventListener('click', function (e) {
-        // The PRINT button under each Selected frame is a real link to
-        // the photo page — let its clicks (and keyboard activation)
-        // through instead of opening the viewer.
-        if (e.target.closest && e.target.closest('.print-btn, .license-btn')) return;
-        e.preventDefault();
-        open(figs, i);
-      });
-      fig.addEventListener('keydown', function (e) {
-        if (e.target.closest && e.target.closest('.print-btn, .license-btn')) return;
-        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        // Real links under/inside each Selected frame (title, PRINT,
+        // license) navigate directly instead of opening the viewer.
+        if (e.target.closest && e.target.closest('.photo-link, .print-btn, .license-btn')) return;
+        if (e.target.closest && e.target.closest('.frame-trigger, .draw-grid figure a')) {
           e.preventDefault();
           open(figs, i);
+          return;
+        }
+        // Keep clicking bare image area (if any) working as a fallback.
+        if (e.target && e.target.tagName === 'IMG') {
+          e.preventDefault();
+          open(figs, i);
+        }
+      });
+      fig.addEventListener('keydown', function (e) {
+        if (e.target.closest && e.target.closest('.photo-link, .print-btn, .license-btn, .frame-trigger')) return;
+        if (e.key === ' ' || e.key === 'Spacebar') {
+          var anchor = e.target.closest && e.target.closest('a');
+          if (anchor && fig.closest('.draw-grid')) {
+            e.preventDefault();
+            open(figs, i);
+          }
         }
       });
     });
@@ -398,11 +409,29 @@
   box.addEventListener('click', function (e) {
     if (e.target === box) close();
   });
+  function trapTab(e) {
+    var nodes = Array.prototype.slice.call(
+      box.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])')
+    ).filter(function (el) {
+      return !el.disabled && !el.hidden && el.offsetParent !== null;
+    });
+    if (!nodes.length) return;
+    var first = nodes[0];
+    var last = nodes[nodes.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !box.contains(document.activeElement))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !box.contains(document.activeElement))) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
   document.addEventListener('keydown', function (e) {
     if (box.hidden) return;
     if (e.key === 'Escape') close();
     if (e.key === 'ArrowRight') show(current + 1);
     if (e.key === 'ArrowLeft') show(current - 1);
+    if (e.key === 'Tab') trapTab(e);
   });
   var touchX = null;
   var touchY = null;

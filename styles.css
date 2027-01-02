@@ -188,6 +188,7 @@ a { color: var(--text); }
   padding: 64px 22px 8px;
 }
 
+.section h1,
 .section h2 {
   font-size: 15px;
   font-weight: 700;
@@ -275,6 +276,7 @@ a { color: var(--text); }
   color: var(--muted);
 }
 
+.draw-line h1,
 .draw-line h2 {
   font-size: inherit;
   font-weight: 400;
@@ -679,8 +681,8 @@ footer {
 .prints-sizes div + div { border-left: 1px solid var(--line); }
 .prints-sizes span { color: var(--muted); }
 .frame-actions { display: flex; gap: 8px; margin-top: 9px; }
-.print-btn { flex: 1; display: block; text-align: center; border: 1.5px solid #4d4d4d; color: #6f6f6f; padding: 5px 0; font-size: 10px; letter-spacing: 0.3em; font-weight: 600; text-decoration: none; }
-.license-btn { display: flex; align-items: center; justify-content: center; width: 32px; flex: none; border: 1.5px solid #4d4d4d; color: #6f6f6f; text-decoration: none; }
+.print-btn { flex: 1; display: block; text-align: center; border: 1.5px solid #595959; color: #8a8a8a; padding: 5px 0; font-size: 10px; letter-spacing: 0.3em; font-weight: 600; text-decoration: none; }
+.license-btn { display: flex; align-items: center; justify-content: center; width: 32px; flex: none; border: 1.5px solid #595959; color: #8a8a8a; text-decoration: none; }
 .grid figure:hover .print-btn, .print-btn:focus-visible { border-color: #fff; color: #fff; }
 .grid figure:hover .print-btn, .print-btn:focus-visible { animation: print-flash-btn 0.48s linear 1; }
 .grid figure:hover .license-btn, .license-btn:focus-visible { border-color: #fff; color: #fff; }
@@ -741,7 +743,6 @@ footer {
   91.7% { filter: invert(0.01) hue-rotate(-0.3deg) brightness(1) saturate(1.003); }
   100% { filter: invert(0) hue-rotate(0deg) brightness(1) saturate(1.0); }
 }
-}
 @media (prefers-reduced-motion: reduce) {
   .draw-grid figure:hover img, .draw-grid figure:focus-within img { animation: none; }
 }
@@ -779,6 +780,13 @@ body.tilt-ready [data-tilt] img { transform: scale(1.07) translate(var(--tx, 0px
 .photo-full img { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
 .photo-full figcaption { padding: 12px 2px 0; color: var(--muted); font-size: 14px; letter-spacing: 0.04em; }
 .photo-full .photo-title { color: var(--text); font-size: 16px; }
+.photo-full h1.photo-title { font-size: 16px; font-weight: 400; letter-spacing: 0.04em; color: var(--text); margin: 0; }
+.frame-trigger { background: none; border: 0; padding: 0; margin: 0; display: block; width: 100%; cursor: zoom-in; text-align: left; }
+.frame-trigger:focus-visible { outline: 2px solid var(--accent, #f2f2f2); outline-offset: -2px; }
+.go-main { max-width: 560px; margin: 18vh auto 0; padding: 0 20px; text-align: center; }
+.go-main h1 { font-size: 22px; font-weight: 600; margin: 10px 0 6px; }
+.go-sub { color: var(--muted); }
+.go-next { margin-top: 22px; }
 .photo-full .photo-place { display: block; margin-top: 2px; }
 .photo-full figcaption small.exif { display: block; margin-top: 2px; font-size: 11px; opacity: 0.75; }
 .photo-story { max-width: 640px; margin-top: 18px; color: #dedede; }

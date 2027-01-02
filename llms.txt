@@ -8,16 +8,16 @@ Matt Ciaglia is a street photographer based in Los Angeles, working under the na
 
 *Superbanalism*, his ongoing body of work, is built on one bet: the most banal corner of LA is a complete subject if the light is honest. He is passionate about Japan and travel, and returns to Japan whenever he can. His work will appear in Al-Tiba9 Contemporary Art Magazine ISSUE23 in February 2027. He lives in Whittier, California.
 
-- [About](https://www.prismthief.com/about.html): Biography and artist statement.
+- [About](https://prismthief.com/about.html): Biography and artist statement.
 
 ## The Work
 
-- [Work](https://www.prismthief.com/): A rotating draw from the Tumblr archive.
-- [Selected Works](https://www.prismthief.com/selected.html): From the ongoing body of work, Superbanalism — the ordinary corners of the city most people drive past. These are the photographs available as prints.
+- [Work](https://prismthief.com/): A rotating draw from the Tumblr archive.
+- [Selected Works](https://prismthief.com/selected.html): From the ongoing body of work, Superbanalism — the ordinary corners of the city most people drive past. These are the photographs available as prints.
 
 ## Exhibitions
 
-As listed on the [exhibitions page](https://www.prismthief.com/exhibitions.html):
+As listed on the [exhibitions page](https://prismthief.com/exhibitions.html):
 
 Upcoming:
 
@@ -40,20 +40,20 @@ Previously:
 
 Prints are coming soon, as the Selected Works page states. Published prices: 8 × 10 in — $75 · 11 × 14 in — $150 · 16 × 20 in — $300, matte fine-art.
 
-- [Prints](https://www.prismthief.com/selected.html#prints): Sizes and how ordering will work, in the prints block under Selected Works.
+- [Prints](https://prismthief.com/selected.html#prints): Sizes and how ordering will work, in the prints block under Selected Works.
 
 ## Licensing
 
 The photographs are available to license, rights-managed and priced per use. Editorial licensing (publications, books, editorial web) is the main offer; the work is candid street photography and carries no model releases. Commercial use is considered case by case. Copyright stays with the photographer; the photographs are not licensed for AI training.
 
-- [Licensing](https://www.prismthief.com/licensing.html): What can be licensed, how an enquiry works, and the terms.
+- [Licensing](https://prismthief.com/licensing.html): What can be licensed, how an enquiry works, and the terms.
 
 ## More
 
-- [RSS feed](https://www.prismthief.com/feed.xml): New walls, exhibitions, and photographs from the site.
-- [Press](https://www.prismthief.com/press.html): Press sheet — bio, artist statement, selected exhibitions, and press contact.
-- [Now](https://www.prismthief.com/now.html): What I'm doing lately.
-- [How This Site Was Built](https://www.prismthief.com/built.html): A post-mortem on building this site with an AI, the hard lessons, and a recipe for building your own.
+- [RSS feed](https://prismthief.com/feed.xml): New walls, exhibitions, and photographs from the site.
+- [Press](https://prismthief.com/press.html): Press sheet — bio, artist statement, selected exhibitions, and press contact.
+- [Now](https://prismthief.com/now.html): What I'm doing lately.
+- [How This Site Was Built](https://prismthief.com/built.html): A post-mortem on building this site with an AI, the hard lessons, and a recipe for building your own.
 
 ## Profiles
 

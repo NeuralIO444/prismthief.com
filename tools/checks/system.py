@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 
 from checks.common import *  # noqa: F401,F403
 from checks.common import (
-    ROOT, _extract_block, _photo_pages, _root_pages, fail, failures)
+    ROOT, _extract_block, _go_pages, _photo_pages, _root_pages, fail, failures)
 
 def check_security():
     """Security posture (issue #23): every served page carries the
@@ -53,12 +53,7 @@ def check_security():
 
         handle_startendtag = handle_starttag
 
-    pages = list(PAGES)
-    photo_dir = os.path.join(ROOT, "photo")
-    if os.path.isdir(photo_dir):
-        pages += [
-            f"photo/{f}" for f in sorted(os.listdir(photo_dir)) if f.endswith(".html")
-        ]
+    pages = _root_pages() + _photo_pages() + _go_pages()
     for page in pages:
         path = os.path.join(ROOT, page)
         if not os.path.exists(path):
@@ -74,10 +69,31 @@ def check_security():
         else:
             # Tightened directive set (issue #30): the site needs no
             # plugins, no <base> rewriting, and has no forms at all.
+            csp = m.group(1)
             for directive in ("object-src 'none'", "base-uri 'self'",
                               "form-action 'none'"):
-                if directive not in m.group(1):
+                if directive not in csp:
                     fail(f"{page}: CSP missing tightened directive {directive}")
+            if "style-src 'self'" in csp and "'unsafe-inline'" not in csp:
+                class StyleAudit(HTMLParser):
+                    def __init__(self):
+                        super().__init__()
+                        self.inline = []
+                        self.style_tags = 0
+
+                    def handle_starttag(self, tag, attrs):
+                        if tag == "style":
+                            self.style_tags += 1
+                        if any(k == "style" for k, _v in attrs):
+                            self.inline.append(tag)
+
+                    handle_startendtag = handle_starttag
+
+                sa = StyleAudit()
+                sa.feed(text)
+                if sa.inline or sa.style_tags:
+                    fail(f"{page}: inline style under strict style-src 'self' "
+                         f"(attrs={sa.inline}, tags={sa.style_tags})")
         if 'name="referrer"' not in text:
             fail(f"{page}: referrer-policy meta missing")
         audit = ResourceAudit()
@@ -161,7 +177,11 @@ def check_page_registry():
     if not m:
         fail("sw.js: CORE precache list not found")
     else:
-        core = set(re.findall(r"'([^']+)'", m.group(1)))
+        core_list = re.findall(r"'([^']+)'", m.group(1))
+        if len(core_list) != len(set(core_list)):
+            dups = sorted({x for x in core_list if core_list.count(x) > 1})
+            fail(f"sw.js: CORE precache list has duplicate entries: {dups}")
+        core = set(core_list)
         core_pages = {e for e in core if e.endswith(".html")}
         if core_pages != expected:
             fail(f"sw.js: CORE pages {sorted(core_pages)} != root pages "
@@ -173,10 +193,13 @@ def check_page_registry():
     except Exception:
         return  # check_xml already reports malformed XML
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-    site = "https://www.prismthief.com"
+    site = "https://prismthief.com"
+    locs = [loc.text or "" for loc in sitemap.findall(".//sm:loc", ns)]
+    if len(locs) != len(set(locs)):
+        dups = sorted({x for x in locs if locs.count(x) > 1})
+        fail(f"sitemap.xml: duplicate <loc> entries: {dups}")
     got = set()
-    for loc in sitemap.findall(".//sm:loc", ns):
-        url = loc.text or ""
+    for url in locs:
         if url == site + "/":
             got.add("index.html")
         elif (url.startswith(site + "/") and url.endswith(".html")
@@ -288,4 +311,36 @@ def check_js_bundle():
     if current != mod.bundle(ROOT):
         fail("script.js: bundle differs from the js/ modules "
              "(rebuild with python tools/build_js.py)")
+
+
+def check_contact_script():
+    """Every page carrying a.email-link must load contact.js so the
+    mailto address is assembled at runtime."""
+    for page in _root_pages() + _photo_pages() + _go_pages():
+        text = open(os.path.join(ROOT, page), encoding="utf-8").read()
+        if 'class="email-link"' in text and not re.search(
+            r'<script[^>]+src="(?:\.\./|/)?contact\.js"', text
+        ):
+            fail(f"{page}: contains .email-link but does not load contact.js")
+
+
+def check_css_braces():
+    """Verify styles.css has balanced braces (no stray closing brace)."""
+    css_path = os.path.join(ROOT, "styles.css")
+    if not os.path.exists(css_path):
+        return
+    src = open(css_path, encoding="utf-8").read()
+    clean = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), src, flags=re.S)
+    depth = 0
+    for ln, line in enumerate(clean.splitlines(), 1):
+        for ch in line:
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth < 0:
+                    fail(f"styles.css:{ln}: unmatched closing brace '}}'")
+                    depth = 0
+    if depth != 0:
+        fail(f"styles.css: unbalanced braces (depth {depth} at EOF)")
 

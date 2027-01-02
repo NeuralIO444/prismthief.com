@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: monthly-draw
@@ -24,8 +25,8 @@ jobs:
   draw:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
@@ -56,3 +57,25 @@ jobs:
             git commit -m "Monthly draw: $(date -u +'%B %Y') (scheduled workflow)"
             git push
           fi
+      - name: Open a DRAW issue on failure (one open at a time)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "DRAW: monthly rotation failed"
+        run: |
+          open_count=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json title --jq "[.[] | select(.title == env.TITLE)] | length")
+          if [ "$open_count" = "0" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "The monthly Work draw workflow (.github/workflows/monthly-draw.yml) failed. Check the run logs: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          else
+            echo "A DRAW issue is already open — not filing a duplicate."
+          fi
+      - name: Close DRAW issue on recovery
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "DRAW: monthly rotation failed"
+        run: |
+          for n in $(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json number,title --jq ".[] | select(.title == env.TITLE) | .number"); do
+            gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "✅ Recovered at $(date -u '+%Y-%m-%d %H:%M UTC') — monthly draw succeeded. Closing."
+            gh issue close "$n" --repo "$GITHUB_REPOSITORY"
+          done

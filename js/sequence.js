@@ -55,6 +55,7 @@
       if (e.key === 'Escape') seqClose();
       if (e.key === 'ArrowRight') seqShow(seqCurrent + 1);
       if (e.key === 'ArrowLeft') seqShow(seqCurrent - 1);
+      if (e.key === 'Tab') { e.preventDefault(); seq.focus(); }
     });
     var touchX = null;
     var touchY = null;

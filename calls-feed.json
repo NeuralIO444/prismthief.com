@@ -26,7 +26,7 @@
       "images_max": null,
       "format_notes": null,
       "url": null,
-      "status": "open"
+      "status": "closed"
     },
     {
       "slug": "photography-foundation-2026",
@@ -39,11 +39,11 @@
       "images_max": 1,
       "format_notes": "Images from 2026 only. Categories: B&W / Street / Portrait / Social Documentary.",
       "url": null,
-      "status": "open"
+      "status": "closed"
     },
     {
       "slug": "the-ear-issue-30",
-      "name": "The Ear — Issue 30",
+      "name": "The Ear \u2014 Issue 30",
       "organizer": "Irvine Valley College (The Ear)",
       "deadline": "2026-12-31",
       "fee_usd": 0,
@@ -52,24 +52,24 @@
       "images_max": 5,
       "format_notes": "Up to 5 unpublished photographs, B&W or color, blind review. Print + online May 2027.",
       "url": "https://theear.submittable.com/Submit",
-      "status": "open"
+      "status": "closed"
     },
     {
       "slug": "dusk",
-      "name": "Dusk Gallery — B&W",
+      "name": "Dusk Gallery \u2014 B&W",
       "organizer": "Dusk Gallery (Santa Fe)",
       "deadline": "2026-12-31T22:59:00-08:00",
       "fee_usd": 40,
       "fee_note": "$40 for 5 images",
       "images_min": 5,
       "images_max": 5,
-      "format_notes": "B&W only, exactly 5 images. Juror Holly Hart. If selected, the gallery covers printing, matting, and framing; show Feb 5–26, 2027, Santa Fe.",
+      "format_notes": "B&W only, exactly 5 images. Juror Holly Hart. If selected, the gallery covers printing, matting, and framing; show Feb 5\u201326, 2027, Santa Fe.",
       "url": null,
-      "status": "open"
+      "status": "closed"
     },
     {
       "slug": "shoot-the-frame-2026",
-      "name": "Shoot The Frame — 2026 Annual",
+      "name": "Shoot The Frame \u2014 2026 Annual",
       "organizer": "Shoot The Frame",
       "deadline": "2026-12-31T23:59:00-08:00",
       "fee_usd": 17,
@@ -78,18 +78,18 @@
       "images_max": 1,
       "format_notes": "Portrait only, anonymous judging. Annual Book publication Mar 2027.",
       "url": null,
-      "status": "open"
+      "status": "closed"
     },
     {
       "slug": "dows-bw-generations",
-      "name": "Dow's B&W — Generations",
+      "name": "Dow's B&W \u2014 Generations",
       "organizer": "Dow's",
       "deadline": "2027-01-02T23:59:00+00:00",
       "fee_usd": 0,
       "fee_note": "free",
       "images_min": null,
       "images_max": 3,
-      "format_notes": "Up to 3 images; 15 exhibited in Porto. Terms carry a perpetual royalty-free license — flagged.",
+      "format_notes": "Up to 3 images; 15 exhibited in Porto. Terms carry a perpetual royalty-free license \u2014 flagged.",
       "url": null,
       "status": "open"
     },
@@ -102,7 +102,7 @@
       "fee_note": "Entry free for print subscribers; a print subscription ($75/yr) is the eligibility cost.",
       "images_min": 10,
       "images_max": 15,
-      "format_notes": "10–15 JPEGs, longest side 3,000 px or more. Print subscribers only.",
+      "format_notes": "10\u201315 JPEGs, longest side 3,000 px or more. Print subscribers only.",
       "url": "https://aperture.org/calls-for-entry/portfolio-prize",
       "status": "open"
     },
@@ -115,7 +115,7 @@
       "fee_note": "$40 for 5 images",
       "images_min": null,
       "images_max": 5,
-      "format_notes": "Work from the last 5 years; no AI images. Show Mar 4–28, 2027.",
+      "format_notes": "Work from the last 5 years; no AI images. Show Mar 4\u201328, 2027.",
       "url": null,
       "status": "open"
     },
@@ -141,7 +141,7 @@
       "fee_note": "free entry",
       "images_min": 8,
       "images_max": 15,
-      "format_notes": "8–15 photographs, one subject, shot in 2026 as a single story. Closes 23:59 UTC.",
+      "format_notes": "8\u201315 photographs, one subject, shot in 2026 as a single story. Closes 23:59 UTC.",
       "url": "https://metrography.org/kamaran-awards-2026-open-for-entries/",
       "status": "open"
     },
@@ -154,7 +154,7 @@
       "fee_note": "$30 early fee through 2026-12-31; $35 after",
       "images_min": 6,
       "images_max": 30,
-      "format_notes": "One documentary project, 6–30 photographs, with title, abstract (≤250 words) and captions.",
+      "format_notes": "One documentary project, 6\u201330 photographs, with title, abstract (\u2264250 words) and captions.",
       "url": "https://www.socialdocumentary.net/cms/2027-zeke-award-details",
       "status": "open"
     }

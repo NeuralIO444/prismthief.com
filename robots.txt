@@ -1,5 +1,5 @@
-# Machine-readable site summary for AI crawlers: https://www.prismthief.com/llms.txt
+# Machine-readable site summary for AI crawlers: https://prismthief.com/llms.txt
 User-agent: *
 Allow: /
 
-Sitemap: https://www.prismthief.com/sitemap.xml
+Sitemap: https://prismthief.com/sitemap.xml

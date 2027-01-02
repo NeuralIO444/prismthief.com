@@ -3,7 +3,7 @@
 Portfolio site for **Prism Thief** — Los Angeles street photography by Matt Ciaglia.
 
 Plain static HTML/CSS/JS, no build step, hosted on GitHub Pages at
-https://www.prismthief.com/. The blog lives at prismthief.tumblr.com.
+https://prismthief.com/. The blog lives at prismthief.tumblr.com.
 All photographs © Matt Ciaglia, all rights reserved (see `LICENSE`).
 
 ## Pages
@@ -86,7 +86,6 @@ linked from the footer of every page.
 
 ## Domain
 
-The gallery is served from GitHub Pages at www.prismthief.com. The
-registrar transfer to Porkbun completes at the end of December 2026;
-after it lands, the nameservers move to the staged Cloudflare zone and
-the root domain repoints at GitHub Pages (repo issue #22).
+The gallery is served from GitHub Pages at https://prismthief.com/
+(apex domain since the registrar transfer to Porkbun and Cloudflare
+DNS cutover on January 1, 2027; `www` redirects to apex).

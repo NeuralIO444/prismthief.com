@@ -24,7 +24,7 @@ import shutil
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://www.prismthief.com"
+SITE = "https://prismthief.com"
 MONTH_NAMES = [
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December",
@@ -37,7 +37,7 @@ _HEAD = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-TuGg3DvTw9oc3aHvufjLJnWrXCExhBpd775b0fzjtvI='; style-src 'self'; img-src 'self' https://prismthief-web.goatcounter.com https://www.google-analytics.com; font-src 'self'; connect-src 'self' https://prismthief-web.goatcounter.com https://www.google-analytics.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-TuGg3DvTw9oc3aHvufjLJnWrXCExhBpd775b0fzjtvI='; style-src 'self'; img-src 'self' https://prismthief-web.goatcounter.com https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://prismthief-web.goatcounter.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-6LDQ64F38T"></script>
 <script>
@@ -56,9 +56,9 @@ _HEAD = """<!DOCTYPE html>
 <meta property="og:description" content="{description}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{canonical}">
-<meta property="og:image" content="https://www.prismthief.com/images/og/site.jpg">
+<meta property="og:image" content="https://prismthief.com/images/og/site.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://www.prismthief.com/images/og/site.jpg">
+<meta name="twitter:image" content="https://prismthief.com/images/og/site.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
@@ -77,7 +77,7 @@ from furniture import _partial  # noqa: F401  (SPEC SS10 single source)
 
 _HEADER = _partial("header.html") + "\n\n"
 
-_FOOTER = '\n' + _partial("footer.html") + '\n\n<script src="contact.js"></script>\n<script src="script.js"></script>\n<script data-goatcounter="https://prismthief-web.goatcounter.com/count" async src="count.js"></script>\n</body>\n</html>\n'
+_FOOTER = '\n' + _partial("footer.html") + '\n\n<script src="script.js"></script>\n<script data-goatcounter="https://prismthief-web.goatcounter.com/count" async src="count.js"></script>\n</body>\n</html>\n'
 
 
 def month_key(label):
@@ -118,7 +118,7 @@ def render_wall_page(label, key, figures_html, count):
         "<main>\n"
         '  <section class="section draw-section">\n'
         '    <div class="draw-line">\n'
-        f"      <h2>{label} Wall</h2>\n"
+        f"      <h1>{label} Wall</h1>\n"
         f'      <p class="draw-meta">{count} frames · from the Tumblr archive</p>\n'
         "    </div>\n"
         '    <div class="draw-grid">\n'
@@ -149,7 +149,7 @@ def render_index_page(entries):
     main = (
         "<main>\n"
         '  <section class="section">\n'
-        "    <h2>Previous Walls</h2>\n"
+        "    <h1>Previous Walls</h1>\n"
         '    <p class="section-note">Every monthly draw from the Tumblr '
         "archive, kept. The current wall is on the "
         '<a href="index.html">Work page</a>.</p>\n'

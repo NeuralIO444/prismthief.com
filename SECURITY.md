@@ -10,7 +10,7 @@ Use either of the contact routes the site itself publishes — there is no
 email address in this file on purpose (see SECURITY-SPEC.md, workstream 3):
 
 - The contact section of the site's Los Angeles page:
-  https://www.prismthief.com/los-angeles.html#contact
+  https://prismthief.com/los-angeles.html#contact
 - Instagram DM: https://www.instagram.com/prismthief
 
 Please include what you found, where (URL or file), and how to reproduce
@@ -27,7 +27,7 @@ it. Screenshots or a short proof of concept help.
 
 In scope: this repository, the gallery pipeline (`tools/`), the GitHub
 Actions workflows, and the served site at
-https://www.prismthief.com/.
+https://prismthief.com/.
 
 Out of scope: the Tumblr blog at prismthief.tumblr.com (a different
 platform — report platform issues to Tumblr), Substack and Instagram

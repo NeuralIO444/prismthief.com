@@ -197,26 +197,45 @@ def feed_pool():
     raw = fetch(FEED_URL)
     root = ET.fromstring(raw)
     pool = {}
-    for item in root.iter("item"):
+    items = list(root.iter("item"))
+    total_imgs = 0
+    for item in items:
         post = (item.findtext("link") or "").strip()
         desc = item.findtext("description") or ""
         caption = clean_alt_text(re.sub(r"<[^>]+>", " ", desc))
         title = clean_alt_text(item.findtext("title") or "")
         found = []
-        for tag in re.findall(r"<img\b[^>]*>", desc):
+        img_tags = re.findall(r"<img\b[^>]*>", desc)
+        total_imgs += len(img_tags)
+        for tag in img_tags:
+            chosen = ""
             sm = re.search(r'srcset="([^"]+)"', tag)
-            if not sm:
+            if sm:
+                candidates = parse_srcset(html.unescape(sm.group(1)))
+                if candidates:
+                    chosen = next(
+                        (u for u, _w in candidates if "/s1280x1920/" in u),
+                        max(candidates, key=lambda c: c[1])[0],
+                    )
+            if not chosen:
+                src_m = re.search(r'src="([^"]+)"', tag)
+                if src_m:
+                    chosen = html.unescape(src_m.group(1)).strip()
+            if not chosen or not chosen.startswith(("http://", "https://")):
                 continue
-            candidates = parse_srcset(html.unescape(sm.group(1)))
-            if not candidates:
-                continue
-            chosen = next(
-                (u for u, _w in candidates if "/s1280x1920/" in u),
-                max(candidates, key=lambda c: c[1])[0],
-            )
             am = re.search(r'alt="([^"]*)"', tag)
             own = clean_alt_text(am.group(1)) if am else ""
             found.append((photo_key(chosen), chosen, own))
+        if not found:
+            for elem in item.iter():
+                tag_name = elem.tag.rsplit("}", 1)[-1]
+                if tag_name in ("content", "enclosure"):
+                    url = (elem.attrib.get("url") or "").strip()
+                    mime = (elem.attrib.get("type") or "").lower()
+                    if url.startswith(("http://", "https://")) and (
+                        mime.startswith("image/") or re.search(r"\.(jpe?g|png|webp)$", url, re.I)
+                    ):
+                        found.append((photo_key(url), url, ""))
         total = len(found)
         for i, (key, chosen, own) in enumerate(found, 1):
             if key in pool:
@@ -226,6 +245,12 @@ def feed_pool():
                 suffix = f" (photo {i} of {total})"
                 alt = clean_alt_text(alt, ALT_LIMIT - len(suffix)) + suffix
             pool[key] = {"url": chosen, "post": post, "alt": alt}
+    if not pool:
+        print(
+            f"DEBUG feed_pool: status ok, {len(raw)} bytes, "
+            f"{len(items)} RSS items, {total_imgs} <img> tags, 0 usable photos",
+            file=sys.stderr,
+        )
     return pool
 
 
@@ -417,11 +442,6 @@ def figure_html(frame, base="draw"):
         f'<img src="{base}/{stem}.jpg" width="{frame["w"]}" height="{frame["h"]}" '
         f'loading="lazy" alt="{alt}"></picture>'
     )
-    if frame.get("post"):
-        pic = (
-            f'<a href="{html.escape(frame["post"], quote=True)}" '
-            f'target="_blank" rel="noopener">{pic}</a>'
-        )
     # Lightbox data (issue #52): script.js reads these attributes to open
     # the in-site viewer instead of following the post link. Name, date
     # and position all parse out of the frame's own caption text.
@@ -441,11 +461,19 @@ def figure_html(frame, base="draw"):
             f' data-link-label="View on Tumblr"'
         )
     label = html.escape(name, quote=True)
+    if frame.get("post"):
+        pic = (
+            f'<a href="{html.escape(frame["post"], quote=True)}" '
+            f'target="_blank" rel="noopener" '
+            f'aria-label="View {label} full screen">{pic}</a>'
+        )
+    else:
+        pic = (
+            f'<button type="button" class="frame-trigger" '
+            f'aria-label="View {label} full screen">{pic}</button>'
+        )
     cls = ' class="is-bw"' if _is_bw(stem, base) else ''
-    return (
-        f'      <figure{cls} tabindex="0" role="button" '
-        f'aria-label="View {label} full screen"{attrs}>{pic}</figure>'
-    )
+    return f'      <figure{cls}{attrs}>{pic}</figure>'
 
 
 def regenerate_index(frames, month_label, next_swap_label, month_key):
@@ -458,7 +486,7 @@ def regenerate_index(frames, month_label, next_swap_label, month_key):
     block = (
         "<!-- DRAW:START -->\n"
         f'    <div class="draw-line" data-draw-month="{month_key}">\n'
-        "      <h2>Work — a rotating draw from the Tumblr archive</h2>\n"
+        "      <h1>Work — a rotating draw from the Tumblr archive</h1>\n"
         f'      <p class="draw-meta">{month_label} draw · {len(frames)} frames · '
         f"Next swap {next_swap_label}</p>\n"
         '      <button type="button" class="random-btn" id="random-frame">Random frame</button>\n'

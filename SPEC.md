@@ -12,7 +12,7 @@
 
 Black-first. Images huge. Chrome minimal to the point of absence. The site should feel like prints laid out on a light table — quiet, deliberate, one frame at a time — not like scrolling a social feed.
 
-**Domain ruling (Matt, 2026-12-24, reversing the 2026-12-12 decision):** the gallery is the prismthief.com site — served at www.prismthief.com for now, because Tumblr locks the root A record for domains bought through it; the root follows once the domain transfers to a registrar with full DNS control (transfer decision deferred by Matt, 2026-12-24). The Tumblr blog lives at prismthief.tumblr.com and links here.
+**Domain ruling (Matt, 2026-12-24, reversing the 2026-12-12 decision; apex cutover 2027-01-01):** the gallery is the prismthief.com site — served at the apex `prismthief.com` on GitHub Pages (transferred to Porkbun with Cloudflare DNS; `www` redirects to the root). The Tumblr blog lives at prismthief.tumblr.com and links here.
 
 ---
 

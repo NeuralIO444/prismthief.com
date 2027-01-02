@@ -9,7 +9,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 from furniture import _prefixed_partial
 
-SITE = "https://www.prismthief.com"
+SITE = "https://prismthief.com"
 
 
 def _image_entry(p):
@@ -194,7 +194,7 @@ def photo_page_html(p, prev, nxt):
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-TuGg3DvTw9oc3aHvufjLJnWrXCExhBpd775b0fzjtvI='; style-src 'self'; img-src 'self' https://prismthief-web.goatcounter.com https://www.google-analytics.com; font-src 'self'; connect-src 'self' https://prismthief-web.goatcounter.com https://www.google-analytics.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-TuGg3DvTw9oc3aHvufjLJnWrXCExhBpd775b0fzjtvI='; style-src 'self'; img-src 'self' https://prismthief-web.goatcounter.com https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://prismthief-web.goatcounter.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-6LDQ64F38T"></script>
 <script>
@@ -241,7 +241,7 @@ def photo_page_html(p, prev, nxt):
     <figure class="photo-full">
       <picture><source srcset="../images/{slug}.avif" type="image/avif"><source srcset="../images/{slug}.webp" type="image/webp"><img src="../images/{slug}.jpg" width="{p['w']}" height="{p['h']}" alt="{html.escape(p['alt'], quote=True)}"></picture>
       <figcaption>
-        <span class="photo-title">{title}</span>{place}{small}
+        <h1 class="photo-title">{title}</h1>{place}{small}
       </figcaption>
     </figure>{story}
     <nav class="photo-nav">
