@@ -2,4 +2,4 @@
 # (tools/visual_check.py). Kept separate from requirements.txt so the
 # gallery pipeline's pins are never disturbed by the screenshot stack.
 Pillow==13.0.0
-playwright==1.57.0
+playwright==1.66.1
