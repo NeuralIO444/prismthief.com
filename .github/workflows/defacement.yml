@@ -1,14 +1,25 @@
 name: Defacement watch
 
 # Issue #26: once a day, compare the live site against site-manifest.json
-# at this head. On match the run is green and silent. On mismatch it
-# re-checks after a pause (Pages deploys can lag a fresh push) and only
-# then opens one issue and fails the run.
+# at this head. On match the run is green and silent. On a CONTENT
+# mismatch it re-checks after a pause (Pages deploys can lag a fresh
+# push) and only then opens one issue and fails the run.
 #
 # Deploy self-check (Matt, 2026-12-26): the same comparison also runs
 # after every push to main, once the Pages deploy has had time to land,
 # so a drifted or half-landed deploy surfaces in minutes, not at the
 # next daily run.
+#
+# Verdict separation (2027-01-01): check_live.py distinguishes a content
+# mismatch (RESULT: mismatch — the defacement signal) from a site that
+# cannot be fetched at all (RESULT: unreachable — TLS/DNS/HTTP failure,
+# NOT defacement). The two file separate, exactly-titled issues, and a
+# green run auto-closes either. The checker also probes the TLS cert;
+# under 14 days to expiry files a CERT heads-up issue. (Origin: the
+# 2027-01-01 run after the registrar swap reported "315 of 315 files
+# differ" when every fetch had actually failed CERTIFICATE_VERIFY_FAILED
+# on the not-yet-provisioned root cert — the old single-bucket report
+# could not tell an outage from a defacement.)
 on:
   schedule:
     - cron: "23 15 * * *"
@@ -34,34 +45,108 @@ jobs:
       - name: Compare live site against the manifest
         id: check
         run: |
-          if python tools/check_live.py; then
-            echo "result=match" >> "$GITHUB_OUTPUT"
-          else
-            echo "First pass mismatched — waiting 180s for any in-flight Pages deploy, then re-checking"
+          set +e
+          python tools/check_live.py | tee /tmp/check-output.txt
+          code=${PIPESTATUS[0]}
+          if [ "$code" = "1" ]; then
+            echo "Content mismatched — waiting 180s for any in-flight Pages deploy, then re-checking"
             sleep 180
-            if python tools/check_live.py; then
-              echo "result=match" >> "$GITHUB_OUTPUT"
-            else
-              echo "result=mismatch" >> "$GITHUB_OUTPUT"
-            fi
+            python tools/check_live.py | tee /tmp/check-output.txt
+            code=${PIPESTATUS[0]}
           fi
-      - name: Open an issue on mismatch (one open issue at a time)
+          set -e
+          case "$code" in
+            0) echo "result=match" >> "$GITHUB_OUTPUT" ;;
+            1) echo "result=mismatch" >> "$GITHUB_OUTPUT" ;;
+            *) echo "result=unreachable" >> "$GITHUB_OUTPUT" ;;
+          esac
+          if grep -q "CERT_RESULT: warn" /tmp/check-output.txt; then
+            echo "cert_warn=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "cert_warn=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Open a DEFACEMENT issue on content mismatch (one open at a time)
         if: steps.check.outputs.result == 'mismatch'
         env:
           GH_TOKEN: ${{ github.token }}
+          TITLE: "DEFACEMENT: live site does not match the repo manifest"
         run: |
-          open_count=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "DEFACEMENT in:title" --json number --jq 'length')
+          open_count=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json title --jq "[.[] | select(.title == env.TITLE)] | length")
           if [ "$open_count" = "0" ]; then
-            gh issue create --repo "$GITHUB_REPOSITORY" \
-              --title "DEFACEMENT: live site does not match the repo manifest" \
-              --body "The scheduled defacement watch (.github/workflows/defacement.yml) fetched the live site and found files whose SHA-256 hashes do not match site-manifest.json at the repo head — after a 180-second re-check to rule out a Pages deploy still in flight.
-
-          Served content that does not trace to a commit is the compromise signal this watch exists for. Investigate before the next scheduled run: compare the mismatching files against the repo, and check the Pages deployment and repo push history for anything unaccounted for.
-
-          Run details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            {
+              echo "The defacement watch (.github/workflows/defacement.yml) fetched the live site and found files whose served CONTENT (SHA-256) does not match site-manifest.json at the repo head — after a 180-second re-check to rule out a Pages deploy still in flight."
+              echo
+              echo '```'
+              grep -E '^(CERT:|DEFACEMENT CHECK FAILED)' /tmp/check-output.txt || true
+              grep '^  - ' /tmp/check-output.txt | head -20 || true
+              echo '```'
+              echo
+              echo "Served content that does not trace to a commit is the compromise signal this watch exists for. Investigate before the next scheduled run: compare the mismatching files against the repo, and check the Pages deployment and repo push history for anything unaccounted for."
+              echo
+              echo "Run details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            } > /tmp/issue-body.md
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file /tmp/issue-body.md
           else
             echo "A DEFACEMENT issue is already open — not filing a duplicate."
           fi
-      - name: Fail the run on mismatch
-        if: steps.check.outputs.result == 'mismatch'
+      - name: Open a WATCH issue when the site cannot be fetched (one open at a time)
+        if: steps.check.outputs.result == 'unreachable'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "WATCH: live site unreachable or TLS failing"
+        run: |
+          open_count=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json title --jq "[.[] | select(.title == env.TITLE)] | length")
+          if [ "$open_count" = "0" ]; then
+            {
+              echo "The defacement watch could not fetch the live site (TLS, DNS, connection, or HTTP failure) — zero content mismatches were found, so this is NOT a defacement signal. It is a site or watch health problem: check the TLS certificate state and the Pages deployment."
+              echo
+              echo '```'
+              grep -E '^(CERT:|SITE UNREACHABLE)' /tmp/check-output.txt || true
+              grep '^  - ' /tmp/check-output.txt | head -10 || true
+              echo '```'
+              echo
+              echo "Run details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            } > /tmp/issue-body.md
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file /tmp/issue-body.md
+          else
+            echo "A WATCH issue is already open — not filing a duplicate."
+          fi
+      - name: Open a CERT issue when the certificate is expiring soon (one open at a time)
+        if: steps.check.outputs.cert_warn == 'true' && steps.check.outputs.result == 'match'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "CERT: prismthief.com TLS certificate expiring soon"
+        run: |
+          open_count=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json title --jq "[.[] | select(.title == env.TITLE)] | length")
+          if [ "$open_count" = "0" ]; then
+            {
+              grep -E '^CERT:' /tmp/check-output.txt || true
+              echo
+              echo "GitHub Pages certificates are issued by Let's Encrypt (about 90 days) and normally renew automatically. If this issue is still open inside the final week, check the Pages settings and DNS for whatever is blocking renewal — a lapsed cert takes the site's HTTPS down and fails every watch fetch (as on 2027-01-01)."
+              echo
+              echo "Run details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            } > /tmp/issue-body.md
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file /tmp/issue-body.md
+          else
+            echo "A CERT issue is already open — not filing a duplicate."
+          fi
+      - name: Close watch issues on recovery
+        if: steps.check.outputs.result == 'match'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for title in "DEFACEMENT: live site does not match the repo manifest" "WATCH: live site unreachable or TLS failing"; do
+            for n in $(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json number,title --jq ".[] | select(.title == \"$title\") | .number"); do
+              gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "✅ Recovered at $(date -u '+%Y-%m-%d %H:%M UTC') — the live site matches the manifest again. Closing."
+              gh issue close "$n" --repo "$GITHUB_REPOSITORY"
+            done
+          done
+          if [ "${{ steps.check.outputs.cert_warn }}" != "true" ]; then
+            for n in $(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json number,title --jq '.[] | select(.title == "CERT: prismthief.com TLS certificate expiring soon") | .number'); do
+              gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "✅ Certificate healthy again (no longer inside the warning window). Closing."
+              gh issue close "$n" --repo "$GITHUB_REPOSITORY"
+            done
+          fi
+      - name: Fail the run on mismatch or unreachable
+        if: steps.check.outputs.result != 'match'
         run: exit 1
