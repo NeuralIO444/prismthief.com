@@ -98,6 +98,43 @@ def photodata_block(photos):
     )
 
 
+def _product_ld(p):
+    """Product structured data for one photo page (issue 49): the named
+    photograph as a print product, with the canonical offers from
+    tools/prices.json — the same single source check_site.py pins
+    selected.html's Product offers against, loaded here so a price
+    change in the table reaches every photo page on the next build.
+    Mirrors selected.html's Product block (brand, PreOrder offers,
+    "size — Matte fine-art" offer names)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prices.json")
+    with open(path, encoding="utf-8") as fh:
+        table = json.load(fh)
+    offers = [
+        {
+            "@type": "Offer",
+            "name": f"{entry['size']} — Matte fine-art",
+            "url": f"{SITE}/photo/{p['slug']}.html",
+            "priceCurrency": table["currency"],
+            "price": entry["price"],
+            "availability": "https://schema.org/PreOrder",
+        }
+        for entry in table["sizes"]
+    ]
+    return {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": p["title"],
+        "description": (
+            f"Archival pigment print of {p['title']} by Matt Ciaglia "
+            "(Prism Thief) — printed to order on matte fine-art paper, "
+            "signed, unframed."
+        ),
+        "image": f"{SITE}/images/{p['slug']}.jpg",
+        "brand": {"@type": "Brand", "name": "Prism Thief"},
+        "offers": offers,
+    }
+
+
 def photo_page_html(p, prev, nxt):
     slug = p["slug"]
     title = html.escape(p["title"])
@@ -125,6 +162,7 @@ def photo_page_html(p, prev, nxt):
     if p.get("place"):
         obj["contentLocation"] = p["place"]
     ld = json.dumps(obj, indent=2)
+    pld = json.dumps(_product_ld(p), indent=2)
     place = (
         f'\n        <span class="photo-place">{html.escape(p["place"])}</span>'
         if p.get("place")
@@ -180,6 +218,9 @@ def photo_page_html(p, prev, nxt):
 <link rel="stylesheet" href="../styles.css">
 <script type="application/ld+json">
 {ld}
+</script>
+<script type="application/ld+json">
+{pld}
 </script>
 </head>
 <body>
