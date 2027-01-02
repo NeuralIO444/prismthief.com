@@ -72,7 +72,9 @@ or phone.
 - `tools/make_manifest.py` — regenerates `site-manifest.json` (a hash
   of every file) and restamps the service worker. Run it after any file
   change; the daily defacement watch compares the live site against it.
-- Analytics: GoatCounter, self-hosted `count.js`, no cookies.
+- Analytics: GoatCounter, self-hosted `count.js`, no cookies; plus
+  Google Analytics (GA4, added 2027-01-01 at Matt's request), which
+  does set cookies.
 
 ## Contact & anti-spam
 

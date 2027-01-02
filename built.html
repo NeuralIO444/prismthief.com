@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://prismthief-web.goatcounter.com; font-src 'self'; connect-src 'self' https://prismthief-web.goatcounter.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-TuGg3DvTw9oc3aHvufjLJnWrXCExhBpd775b0fzjtvI='; style-src 'self'; img-src 'self' https://prismthief-web.goatcounter.com https://www.google-analytics.com; font-src 'self'; connect-src 'self' https://prismthief-web.goatcounter.com https://www.google-analytics.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6LDQ64F38T"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-6LDQ64F38T');
+  </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How This Site Was Built — Prism Thief · Matt Ciaglia</title>
 <meta name="description" content="A post-mortem on building prismthief.com with an AI: a static site on free hosting, the domain fight, the hard lessons, and a recipe for building your own the same way.">
@@ -77,7 +85,7 @@
     <p><strong>5. Keep the exits open.</strong> Your domain, your files, your email list. If every service involved disappeared, you should be able to pick the whole thing up and set it down somewhere else. That is the real difference between owning a site and renting a page on someone else's.</p>
 
     <h3 class="shows-group">WHAT IT COSTS</h3>
-    <p>Domain, about twelve dollars a year. Hosting, nothing. Analytics, nothing, and it does not track visitors across the web. The email list, nothing at this size. The real cost is decisions: a few hundred of them, made one at a time, most of them small. That turns out to be the part worth paying attention to, because the decisions are the site. The code is just where they are kept.</p>
+    <p>Domain, about twelve dollars a year. Hosting, nothing. Analytics, nothing: GoatCounter counts visits without tracking anyone across the web, and Google Analytics keeps the fuller stats. The email list, nothing at this size. The real cost is decisions: a few hundred of them, made one at a time, most of them small. That turns out to be the part worth paying attention to, because the decisions are the site. The code is just where they are kept.</p>
   </section>
 </main>
 

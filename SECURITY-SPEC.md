@@ -19,7 +19,12 @@ nothing to break into. They are:
    with push protection: the push is refused before the secret lands.
 4. **Third-party script risk** — any external script a page loads can be
    changed by its host. Policy: the site loads nothing external; anything
-   ever added must be self-hosted or SRI-pinned.
+   ever added must be self-hosted or SRI-pinned. One sanctioned exception
+   (Matt's ruling, 2027-01-01): the Google Analytics tag (gtag.js for
+   measurement ID G-6LDQ64F38T), which is served dynamically and cannot
+   be SRI-pinned. It is the only external script, the CSP allows it by
+   exact origin plus a SHA-256 hash pin on its inline bootstrap block,
+   and tools/check_site.py exempts that exact URL only.
 5. **Clickjacking / content sniffing / referrer leakage** — reduced by the
    strongest policy a static host allows (below).
 

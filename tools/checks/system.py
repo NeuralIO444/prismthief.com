@@ -12,7 +12,9 @@ from checks.common import (
 def check_security():
     """Security posture (issue #23): every served page carries the
     meta-delivered Content-Security-Policy and the referrer policy, and no
-    page loads an external resource that is not SRI-pinned. (Anchors and
+    page loads an external resource that is not SRI-pinned, apart from the
+    one sanctioned Google Analytics tag (see SANCTIONED_EXTERNAL below).
+    (Anchors and
     canonical/alternate links are metadata, not loads, and are exempt;
     frame-ancestors cannot be delivered via <meta> — accepted gap,
     documented in SECURITY-SPEC.md.)"""
@@ -20,6 +22,15 @@ def check_security():
         "script": "src", "img": "src", "source": "srcset", "iframe": "src",
         "embed": "src", "object": "data", "video": "src", "audio": "src",
         "track": "src", "input": "src",
+    }
+
+    # Sanctioned exception (Matt's ruling, 2027-01-01): the Google
+    # Analytics tag is the one external script the site loads. gtag.js
+    # is served dynamically, so it cannot carry an SRI hash; the
+    # exemption is pinned to this exact URL, measurement ID included —
+    # any other un-pinned external load still fails.
+    SANCTIONED_EXTERNAL = {
+        "https://www.googletagmanager.com/gtag/js?id=G-6LDQ64F38T",
     }
 
     class ResourceAudit(HTMLParser):
@@ -74,6 +85,8 @@ def check_security():
         for tag, ref, has_integrity in audit.loads:
             first = ref.split(",")[0].strip().split(" ")[0]
             if first.startswith(("http://", "https://", "//")) and not has_integrity:
+                if first in SANCTIONED_EXTERNAL:
+                    continue
                 fail(f"{page}: un-pinned external resource <{tag}> -> {first}")
 
 

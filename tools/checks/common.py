@@ -58,7 +58,7 @@ def _extract_block(text, pattern):
     return m.group(0) if m else None
 
 
-CANONICAL_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://prismthief-web.goatcounter.com; font-src 'self'; connect-src 'self' https://prismthief-web.goatcounter.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+CANONICAL_CSP = "default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-TuGg3DvTw9oc3aHvufjLJnWrXCExhBpd775b0fzjtvI='; style-src 'self'; img-src 'self' https://prismthief-web.goatcounter.com https://www.google-analytics.com; font-src 'self'; connect-src 'self' https://prismthief-web.goatcounter.com https://www.google-analytics.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
 
 
 CANONICAL_CSP_404 = "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
