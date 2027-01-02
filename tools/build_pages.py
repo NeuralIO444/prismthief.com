@@ -18,7 +18,6 @@ tools/check_site.py fails CI if a page ever drifts from the partials.
 """
 import glob
 import os
-import sys
 import re
 import sys
 

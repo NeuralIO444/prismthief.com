@@ -7,10 +7,10 @@ from html.parser import HTMLParser
 
 from checks.common import *  # noqa: F401,F403
 from checks.common import (
-    ROOT, _extract_block, _photo_pages, _root_pages, fail, failures)
+    ROOT, _extract_block, _go_pages, _photo_pages, _root_pages, fail, failures)
 
 def check_refs():
-    for page in PAGES:
+    for page in _root_pages() + _go_pages():
         path = os.path.join(ROOT, page)
         if not os.path.exists(path):
             fail(f"{page}: page missing")
@@ -31,7 +31,7 @@ def check_refs():
 
 
 def check_meta():
-    for page in META_PAGES:
+    for page in [p for p in _root_pages() if p != "404.html"]:
         text = open(os.path.join(ROOT, page), encoding="utf-8").read()
         for needle, label in [
             ("<title>", "title"),
@@ -103,13 +103,14 @@ def check_no_plaintext_email():
         if name.endswith((".html", ".xml", ".json", ".js", ".css",
                           ".webmanifest", ".txt", ".md")):
             targets.append(name)
-    for sub in ("photo", ".well-known"):
+    for sub in ("photo", ".well-known", "js"):
         subdir = os.path.join(ROOT, sub)
         if os.path.isdir(subdir):
             targets += [
                 f"{sub}/{f}" for f in sorted(os.listdir(subdir))
                 if os.path.isfile(os.path.join(subdir, f))
             ]
+    targets += _go_pages()
     for rel in targets:
         text = open(
             os.path.join(ROOT, rel), encoding="utf-8", errors="ignore"

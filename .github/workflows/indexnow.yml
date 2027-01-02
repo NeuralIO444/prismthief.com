@@ -26,7 +26,7 @@ jobs:
   submit:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
       - name: Collect changed URLs and submit to IndexNow
@@ -38,11 +38,11 @@ jobs:
           python3 - << 'PYEOF'
           import json, os, re, subprocess, sys, urllib.request
           key = os.environ['KEY']
-          host = 'www.prismthief.com'
+          host = 'prismthief.com'
           def to_url(path):
               if path == 'index.html':
-                  return 'https://www.prismthief.com/'
-              return 'https://www.prismthief.com/' + path
+                  return 'https://prismthief.com/'
+              return 'https://prismthief.com/' + path
           urls = []
           if os.environ.get('EVENT') == 'workflow_dispatch':
               xml = open('sitemap.xml', encoding='utf-8').read()
@@ -57,7 +57,7 @@ jobs:
                   if p.endswith('.html') and not p.startswith('docs/'):
                       urls.append(to_url(p))
               if 'sitemap.xml' in out:
-                  urls.append('https://www.prismthief.com/sitemap.xml')
+                  urls.append('https://prismthief.com/sitemap.xml')
           urls = sorted(set(urls))
           if not urls:
               print('No page URLs changed; nothing to submit.')
@@ -65,7 +65,7 @@ jobs:
           body = json.dumps({
               'host': host,
               'key': key,
-              'keyLocation': 'https://www.prismthief.com/' + key + '.txt',
+              'keyLocation': 'https://prismthief.com/' + key + '.txt',
               'urlList': urls,
           }).encode()
           req = urllib.request.Request('https://api.indexnow.org/indexnow',

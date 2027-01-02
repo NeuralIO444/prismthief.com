@@ -1,5 +1,5 @@
-Contact: https://www.prismthief.com/los-angeles.html#contact
+Contact: https://prismthief.com/los-angeles.html#contact
 Contact: https://www.instagram.com/prismthief
 Expires: 2027-12-20T00:00:00Z
-Canonical: https://www.prismthief.com/.well-known/security.txt
+Canonical: https://prismthief.com/.well-known/security.txt
 Policy: https://github.com/NeuralIO444/prismthief.com/blob/main/SECURITY.md

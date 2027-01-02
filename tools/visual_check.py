@@ -26,7 +26,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASELINE_DIR = os.path.join(ROOT, "tools", "visual-baseline")
 OUT_DIR = os.path.join(ROOT, "tools", "visual-out")
-SITE = "https://www.prismthief.com"
+SITE = "https://prismthief.com"
 
 PAGES = [
     # (name, url, scroll_target_or_None, mask_draw_grid)

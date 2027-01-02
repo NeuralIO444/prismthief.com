@@ -1,296 +1,291 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://www.prismthief.com/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://www.prismthief.com/selected.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/selected.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/concrete-geometry.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/concrete-geometry.jpg</image:loc>
       <image:title>Concrete Geometry</image:title>
       <image:caption>Concrete Geometry</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/waiting-on-the-arrow.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/waiting-on-the-arrow.jpg</image:loc>
       <image:title>Waiting on the Arrow</image:title>
       <image:caption>Waiting on the Arrow</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/friday-6pm.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/friday-6pm.jpg</image:loc>
       <image:title>Friday, 6PM</image:title>
       <image:caption>Friday, 6PM</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/tip-of-the-cap.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/tip-of-the-cap.jpg</image:loc>
       <image:title>Tip of the Cap</image:title>
       <image:caption>Tip of the Cap</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/mid-stride.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/mid-stride.jpg</image:loc>
       <image:title>Mid-Stride</image:title>
       <image:caption>Mid-Stride</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/lunch-break.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/lunch-break.jpg</image:loc>
       <image:title>Lunch Break</image:title>
       <image:caption>Lunch Break</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/slow-lane.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/slow-lane.jpg</image:loc>
       <image:title>Slow Lane</image:title>
       <image:caption>Slow Lane</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/one-way.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/one-way.jpg</image:loc>
       <image:title>One Way</image:title>
       <image:caption>One Way</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/face-value.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/face-value.jpg</image:loc>
       <image:title>Face Value</image:title>
       <image:caption>Face Value</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/last-call.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/last-call.jpg</image:loc>
       <image:title>Last Call</image:title>
       <image:caption>Last Call</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/underpass.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/underpass.jpg</image:loc>
       <image:title>Underpass</image:title>
       <image:caption>Underpass</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/closed-for-the-evening.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/closed-for-the-evening.jpg</image:loc>
       <image:title>Closed for the Evening</image:title>
       <image:caption>Closed for the Evening</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/directions.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/directions.jpg</image:loc>
       <image:title>Directions</image:title>
       <image:caption>Directions</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/fresh-cuts.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/fresh-cuts.jpg</image:loc>
       <image:title>Fresh Cuts</image:title>
       <image:caption>Fresh Cuts</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/pratt-for-mayor.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/pratt-for-mayor.jpg</image:loc>
       <image:title>Pratt for Mayor</image:title>
       <image:caption>Pratt for Mayor</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.prismthief.com/presets.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/presets.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prismthief.com/licensing.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/licensing.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.prismthief.com/los-angeles.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/los-angeles.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.prismthief.com/exhibitions.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/exhibitions.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prismthief.com/merch.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/merch.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://www.prismthief.com/about.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/about.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.prismthief.com/now.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/now.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://www.prismthief.com/built.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/built.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://www.prismthief.com/press.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/press.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://www.prismthief.com/walls.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/walls.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://www.prismthief.com/built.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/wall-2026-12.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://www.prismthief.com/wall-2026-12.html</loc>
-    <lastmod>2027-01-02</lastmod>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://www.prismthief.com/photo/concrete-geometry.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/photo/concrete-geometry.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.6</priority>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/concrete-geometry.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/concrete-geometry.jpg</image:loc>
       <image:title>Concrete Geometry</image:title>
       <image:caption>Concrete Geometry</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.prismthief.com/photo/waiting-on-the-arrow.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/photo/waiting-on-the-arrow.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.6</priority>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/waiting-on-the-arrow.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/waiting-on-the-arrow.jpg</image:loc>
       <image:title>Waiting on the Arrow</image:title>
       <image:caption>Waiting on the Arrow</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.prismthief.com/photo/friday-6pm.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/photo/friday-6pm.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.6</priority>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/friday-6pm.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/friday-6pm.jpg</image:loc>
       <image:title>Friday, 6PM</image:title>
       <image:caption>Friday, 6PM</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.prismthief.com/photo/tip-of-the-cap.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/photo/tip-of-the-cap.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.6</priority>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/tip-of-the-cap.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/tip-of-the-cap.jpg</image:loc>
       <image:title>Tip of the Cap</image:title>
       <image:caption>Tip of the Cap</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.prismthief.com/photo/mid-stride.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/photo/mid-stride.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.6</priority>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/mid-stride.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/mid-stride.jpg</image:loc>
       <image:title>Mid-Stride</image:title>
       <image:caption>Mid-Stride</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.prismthief.com/photo/lunch-break.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/photo/lunch-break.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.6</priority>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/lunch-break.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/lunch-break.jpg</image:loc>
       <image:title>Lunch Break</image:title>
       <image:caption>Lunch Break</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.prismthief.com/photo/slow-lane.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/photo/slow-lane.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.6</priority>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/slow-lane.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/slow-lane.jpg</image:loc>
       <image:title>Slow Lane</image:title>
       <image:caption>Slow Lane</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.prismthief.com/photo/one-way.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/photo/one-way.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.6</priority>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/one-way.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/one-way.jpg</image:loc>
       <image:title>One Way</image:title>
       <image:caption>One Way</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.prismthief.com/photo/face-value.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/photo/face-value.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.6</priority>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/face-value.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/face-value.jpg</image:loc>
       <image:title>Face Value</image:title>
       <image:caption>Face Value</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.prismthief.com/photo/last-call.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/photo/last-call.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.6</priority>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/last-call.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/last-call.jpg</image:loc>
       <image:title>Last Call</image:title>
       <image:caption>Last Call</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.prismthief.com/photo/underpass.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/photo/underpass.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.6</priority>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/underpass.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/underpass.jpg</image:loc>
       <image:title>Underpass</image:title>
       <image:caption>Underpass</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.prismthief.com/photo/closed-for-the-evening.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/photo/closed-for-the-evening.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.6</priority>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/closed-for-the-evening.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/closed-for-the-evening.jpg</image:loc>
       <image:title>Closed for the Evening</image:title>
       <image:caption>Closed for the Evening</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.prismthief.com/photo/directions.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/photo/directions.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.6</priority>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/directions.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/directions.jpg</image:loc>
       <image:title>Directions</image:title>
       <image:caption>Directions</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.prismthief.com/photo/fresh-cuts.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/photo/fresh-cuts.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.6</priority>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/fresh-cuts.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/fresh-cuts.jpg</image:loc>
       <image:title>Fresh Cuts</image:title>
       <image:caption>Fresh Cuts</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.prismthief.com/photo/pratt-for-mayor.html</loc>
-    <lastmod>2027-01-02</lastmod>
+    <loc>https://prismthief.com/photo/pratt-for-mayor.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.6</priority>
     <image:image>
-      <image:loc>https://www.prismthief.com/images/pratt-for-mayor.jpg</image:loc>
+      <image:loc>https://prismthief.com/images/pratt-for-mayor.jpg</image:loc>
       <image:title>Pratt for Mayor</image:title>
       <image:caption>Pratt for Mayor</image:caption>
     </image:image>

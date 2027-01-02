@@ -28,11 +28,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(ROOT, "site-manifest.json")
 
 ROOT_FILES = (
-    "styles.css", "script.js", "contact.js", "avatar.js", "go.js", "tilt.js", "sw.js", "gallery.json",
-    "draw.json", "feed.xml", "sitemap.xml", "robots.txt", "llms.txt",
-    "manifest.webmanifest",
+    "styles.css", "script.js", "contact.js", "avatar.js", "go.js", "tilt.js",
+    "count.js", "sw.js", "gallery.json", "draw.json", "feed.xml",
+    "sitemap.xml", "robots.txt", "llms.txt", "manifest.webmanifest",
+    "prismthief-icon-blink.gif", "prismthief-press-kit.pdf",
+    "prismthief-press-images.zip", "selected-feed.json", "calls-feed.json",
 )
-RECURSIVE_DIRS = ("images", "downloads", "draw")
+RECURSIVE_DIRS = ("images", "downloads", "draw", "go")
 EXTRA_FILES = (os.path.join(".well-known", "security.txt"),)
 
 

@@ -29,7 +29,7 @@ import sys
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://www.prismthief.com"
+SITE = "https://prismthief.com"
 CHANNEL_TITLE = "Prism Thief"
 CHANNEL_DESCRIPTION = (
     "Matt Ciaglia is a street photographer based in Los Angeles, "
@@ -178,7 +178,8 @@ def _show_date(detail, build_date):
     m = MONTH_DATE.search(detail)
     if m:
         return datetime.date(int(m.group(2)), MONTHS[m.group(1)], 1)
-    return build_date
+    # Stable fallback so dateless shows do not float to the top on rebuilds.
+    return datetime.date(2026, 12, 1)
 
 
 def _exhibition_items(build_date):
@@ -191,11 +192,12 @@ def _exhibition_items(build_date):
             continue  # AWAITING DECISION is not the site's word yet
         for name, detail in entries:
             slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+            show_d = _show_date(detail, build_date)
             items.append(_item(
                 name,
                 f"{SITE}/exhibitions.html",
                 f"prismthief-show-{slug}",
-                _show_date(detail, build_date),
+                min(show_d, build_date),
                 detail,
             ))
     return items
@@ -211,7 +213,7 @@ def _photo_items(photos):
         desc = p["title"] + (f" — {p['exif_line']}" if p.get("exif_line") else "")
         items.append(_item(
             p["title"],
-            f"{SITE}/selected.html",
+            f"{SITE}/photo/{p['slug']}.html",
             f"prismthief-photo-{p['slug']}",
             d,
             desc,

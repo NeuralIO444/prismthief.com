@@ -42,8 +42,8 @@ jobs:
     # ubuntu-latest 26.04 image (first run failed on exactly that).
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements-visual.txt
@@ -62,7 +62,7 @@ jobs:
           fi
       - name: Upload the shots and report
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: visual-check-${{ github.run_id }}
           path: tools/visual-out/
@@ -86,7 +86,11 @@ jobs:
         run: |
           open_count=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "VISUAL in:title" --json number --jq 'length')
           if [ "$open_count" = "0" ]; then
-            report=$(cat tools/visual-out/report.txt)
+            if [ -f tools/visual-out/report.txt ]; then
+              report=$(cat tools/visual-out/report.txt)
+            else
+              report="Visual check exited before writing report.txt (see run logs)."
+            fi
             gh issue create --repo "$GITHUB_REPOSITORY" \
               --title "VISUAL: live site differs from the approved baseline" \
               --body "The visual double-check (.github/workflows/visual-check.yml) shot the live site after a deploy and one or more key pages differ from the approved baselines in tools/visual-baseline/.
